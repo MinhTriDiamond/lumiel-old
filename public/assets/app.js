@@ -208,7 +208,14 @@ async function submitLead(type,form){
   }
 }
 document.querySelectorAll("[data-lead-form]").forEach(form=>{
-  form.addEventListener("submit",e=>{e.preventDefault();submitLead(form.dataset.leadForm,form);});
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    if(window.LUMIEL_CONFIG) submitLead(form.dataset.leadForm,form);
+  });
+  if(!window.LUMIEL_CONFIG){
+    for(const field of form.elements) field.disabled=true;
+    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đang tắt.";
+  }
 });
 
 // Hiện diện thật: mỗi phòng đúng một trưởng phòng, chỉ di chuyển khi có sự kiện thật.
@@ -305,5 +312,9 @@ async function refreshPresence(){
     presenceStatus.textContent="Chưa đọc được hiện diện thật lúc này. Các trưởng phòng vẫn ở yên trong phòng của mình.";
   }
 }
-refreshPresence();
-setInterval(refreshPresence,5000);
+if(window.LUMIEL_CONFIG){
+  refreshPresence();
+  setInterval(refreshPresence,5000);
+}else{
+  presenceStatus.textContent="Bản xem trước không kết nối dữ liệu hoạt động thực tế.";
+}

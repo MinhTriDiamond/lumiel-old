@@ -14,8 +14,11 @@
     <form id="authForm" class="form narrow">
       <label>Email<input id="email" type="email" required autocomplete="email"></label>
       <label>Mật khẩu<input id="password" type="password" required autocomplete="current-password"></label>
+      <label>Mã xác thực từ ứng dụng
+        <input id="otp" autocomplete="one-time-code" inputmode="numeric" required pattern="[0-9]{6}" maxlength="6">
+      </label>
       <div class="actions"><button class="button" type="submit">Đăng nhập</button>
-      <button id="signUpBtn" class="button ghost" type="button">Tạo tài khoản</button></div>
+      </div>
       <p id="authStatus" class="form-status" role="status"></p>
     </form>
     <div id="adminPanel" hidden>
