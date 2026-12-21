@@ -61,3 +61,14 @@
 - URL chính tạm thời https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200.
 - Anon đọc được 13 phòng ban và 13 Agent công khai; lead khách hàng, bộ nhớ, nhiệm vụ khách hàng, công ty đối tác, phê duyệt và nhật ký kiểm toán trả 0 dòng, không lộ dữ liệu riêng tư.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
+
+## Cập nhật không che biển tên phòng - 21 tháng 12 năm 2026
+
+- Dời tác nhân mini ngôi sao xuống hành lang ngang giữa hai hàng phòng, thu nhỏ tác nhân và giữ đường di chuyển ngoài vùng biển tên.
+- Thu nhỏ huy hiệu TRI và 01 đến 13, dời xuống góc dưới phải từng phòng để không che nhãn phòng, đặc biệt nhãn 06 Nội dung - Giáo dục.
+- Rà soát trực quan toàn bộ biển tên trong ảnh nền; Phòng 06 đọc rõ toàn bộ nhãn.
+- Giữ nguyên hover hiện bảng thông tin, kéo chuột ra ẩn bảng, chạm điện thoại, ảnh nền đúng Founder Cha Vũ Trụ và Bé Ly, Co-Creator Tri, CEO AURELION.
+- Deploy lại Cloudflare Pages project `lumiel`: https://b772a0e4.lumiel-6wf.pages.dev/
+- URL chính tạm thời https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200; CSS đang phục vụ khớp codebase.
+- Anon đọc được 13 phòng ban và 13 Agent công khai; lead khách hàng, bộ nhớ, nhiệm vụ khách hàng, công ty đối tác, phê duyệt và nhật ký kiểm toán trả 0 dòng, không lộ dữ liệu riêng tư.
+- Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
