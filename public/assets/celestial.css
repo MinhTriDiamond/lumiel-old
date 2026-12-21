@@ -1,13 +1,13 @@
 :root {
-  --blue:#fff5df; --gold:#efce8d; --royal:#a7d6ff;
-  --ink:#eaf0ff; --muted:#becbe0; --line:#ffffff24; --card:#101f39;
+  --blue:#203b65; --gold:#8d591e; --royal:#254982;
+  --ink:#243955; --muted:#465970; --line:#e6dfd5; --card:#ffffff;
   --serif:Georgia,"Times New Roman",serif;
-  color-scheme:dark;
+  color-scheme:light;
   scroll-padding-top:76px;
 }
-body {background:#071225;line-height:1.65}
+body {background:#fffcf8;line-height:1.65}
 .topbar {
-  background:#061022f5;
+  background:#fffdf9f5;
   padding:14px max(5vw, (100vw - 1160px)/2);
   align-items:center;
   flex-direction:row;
@@ -15,10 +15,10 @@ body {background:#071225;line-height:1.65}
 .brand {font:600 23px var(--serif);color:var(--gold);letter-spacing:.15em}
 .brand-logo {box-shadow:none;border-width:1px}
 .topbar nav {gap:clamp(16px,2.4vw,38px);align-items:center}
-.topbar nav a {font-weight:500;color:#e3ebfb;padding:8px 0;transition:color .2s}
+.topbar nav a {font-weight:500;color:#354764;padding:8px 0;transition:color .2s}
 .topbar nav a:hover {color:var(--gold)}
 .topbar nav .private-link,.menu {
-  color:var(--gold)!important;border:1px solid #efce8d70;border-radius:24px;
+  color:var(--gold)!important;border:1px solid #d4b076;border-radius:24px;
   padding:9px 18px;background:transparent;
 }
 .menu {display:none}
@@ -28,20 +28,25 @@ body {background:#071225;line-height:1.65}
 }
 .hero::before {
   content:"";position:absolute;inset:0 0 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
-  background:linear-gradient(90deg,#071225bc,transparent 70%),url(stars.svg),
-    radial-gradient(ellipse at 76% 48%,#3159a8,transparent 42%),
-    linear-gradient(155deg,#071225 15%,#0e2451 68%,#071225);
-  border-bottom:1px solid #efce8d33;
+  --sun-x:74%;
+  --sun-y:49%;
+  background:
+    linear-gradient(90deg,#fffdf9aa,transparent 55%),url(stars.svg),
+    radial-gradient(circle at var(--sun-x) var(--sun-y),#fff 12%,#fff1ce 22%,transparent 38%),
+    radial-gradient(ellipse at 92% 14%,#dceaff,transparent 47%),
+    radial-gradient(ellipse at 49% 110%,#ffe2d4,transparent 50%),
+    radial-gradient(ellipse at 0 0,#ffebcb,transparent 42%),#fffdfb;
+  border-bottom:1px solid #eddfcb;
 }
 body {overflow-x:clip}
 .eyebrow {display:flex;align-items:center;gap:14px;letter-spacing:.22em;font-weight:600;margin:0 0 14px}
 .eyebrow::before {content:"";width:40px;height:1px;background:var(--gold)}
 h1 {
   font:normal clamp(74px,8.6vw,120px)/1.15 var(--serif);letter-spacing:.045em;
-  margin:0 0 8px -.04em;background:linear-gradient(#fff9df 20%,#ebc37b 78%,#fff2ba);
+  margin:0 0 8px -.04em;background:linear-gradient(#784617 8%,#b37b2e 42%,#875017 74%,#b47c30);
   background-clip:text;color:transparent;
 }
-.motto {font:italic clamp(24px,2vw,32px) var(--serif);margin:0;color:#fff5df}
+.motto {font:italic clamp(24px,2vw,32px) var(--serif);margin:0;color:#203b65}
 .motto i {display:inline-block;vertical-align:middle;font:14px var(--serif);color:var(--gold);margin:0 10px}
 .lead {margin:24px 0 0;max-width:445px;font-size:18px;line-height:1.75}
 .actions {justify-content:start;margin-top:32px}
@@ -51,30 +56,30 @@ h1 {
   transition:transform .22s,box-shadow .22s,border-color .22s;
 }
 .button span {font:20px/1 Arial}
-.button.ghost,.button.small {background:#ffffff05;color:var(--ink);border:1px solid #ffffff50;box-shadow:none}
+.button.ghost,.button.small {background:#ffffffb8;color:var(--ink);border:1px solid #d5b984;box-shadow:none}
 .button.small {margin-bottom:20px;font-size:14px}
 .seal {
-  width:84%;aspect-ratio:1;position:relative;justify-self:center;color:var(--gold);
+  width:84%;aspect-ratio:1;position:relative;justify-self:center;color:#c38730;
   display:grid;place-items:center;
 }
 .seal svg {position:absolute;width:100%;overflow:visible}
 .hero-logo {
   margin:0;width:78%;border-radius:50%;border:2px solid #ffdf95;position:relative;
-  box-shadow:0 0 24px #ffdb8c70,0 0 75px #77aeff96;
+  box-shadow:0 0 24px #ffdb8c99,0 0 70px #f7ba644f;
 }
 .section {padding:60px 0}
 .section + .section {border-top:1px solid var(--line)}
 h2 {font:400 clamp(34px,3.6vw,52px)/1.2 var(--serif);text-wrap:balance;margin-bottom:22px}
-.office-stage {border:1px solid #efce8d91;border-radius:18px;box-shadow:0 20px 50px #0004}
+.office-stage {border:1px solid #efce8d91;border-radius:18px;box-shadow:0 20px 50px #8057281c}
 .room-card,.room-card-close,.presence-status,.steps li,input,textarea,select {background:var(--card)}
 .presence-status {border-color:var(--line);font-weight:500}
 .steps li {font-weight:500}
 .steps li::before {counter-increment:step;content:counter(step,decimal-leading-zero);display:block;color:var(--gold);font:26px var(--serif);margin-bottom:14px}
 .card,.form,.service-box {padding:24px;border-radius:18px;box-shadow:none}
-.form input,.form select,.form textarea {background:#09162b;min-width:0;font-weight:400}
+.form input,.form select,.form textarea {background:#fffdfa;min-width:0;font-weight:400}
 .form,.form label,.two-col>* {min-width:0}
 .form h3 {margin:0 0 6px}
-footer {background:#040d1e;color:var(--muted)}
+footer {background:#fcf2e2;color:var(--muted)}
 footer strong {color:var(--gold);letter-spacing:.2em}
 :focus-visible {outline:2px solid var(--gold);outline-offset:3px}
 @media (hover:hover) {
@@ -82,13 +87,13 @@ footer strong {color:var(--gold);letter-spacing:.2em}
 }
 @media (max-width:960px) {
   .menu {display:block}
-  .topbar nav {display:none;position:absolute;inset:100% 0 auto;background:#09162b;padding:16px 5vw 24px;box-shadow:0 20px 30px #0005;gap:6px}
+  .topbar nav {display:none;position:absolute;inset:100% 0 auto;background:#fffdfa;padding:16px 5vw 24px;box-shadow:0 20px 30px #55321219;gap:6px}
   .menu[aria-expanded=true]+nav {display:grid}
   .button {font-size:14px;gap:8px;padding:13px 16px}
 }
 @media (max-width:760px) {
   .hero {grid-template-columns:100%;text-align:center;gap:28px;padding:32px 0 42px}
-  .hero::before {background:url(stars.svg),radial-gradient(circle at 50% 24%,#244886,#071225 60%)}
+  .hero::before {--sun-x:50%;--sun-y:21%}
   .seal {grid-row:1;width:min(54vw,245px)}
   .actions,.hero .eyebrow {justify-content:center}
   .hero .eyebrow::after {content:"";width:40px;height:1px;background:var(--gold)}
