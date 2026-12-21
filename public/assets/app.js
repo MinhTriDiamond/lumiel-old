@@ -209,3 +209,100 @@ async function submitLead(type,form){
 document.querySelectorAll("[data-lead-form]").forEach(form=>{
   form.addEventListener("submit",e=>{e.preventDefault();submitLead(form.dataset.leadForm,form);});
 });
+
+// Hiện diện thật: mỗi phòng đúng một trưởng phòng, chỉ di chuyển khi có sự kiện thật.
+const agentsLayer=document.getElementById("agentsLayer");
+const agentRoutes=document.getElementById("agentRoutes");
+const presenceStatus=document.getElementById("presenceStatus");
+const homePos={"01":{x:51,y:26},"02":{x:13,y:44},"03":{x:37,y:44},"04":{x:62,y:44},"05":{x:87,y:44},"06":{x:13,y:59.5},"07":{x:37,y:59.5},"08":{x:62,y:59.5},"09":{x:87,y:59.5},"10":{x:13,y:75},"11":{x:37,y:75},"12":{x:62,y:75},"13":{x:87,y:75}};
+const meetingSeats=[{x:82,y:20},{x:74,y:22},{x:78,y:19},{x:86,y:19},{x:90,y:22},{x:74,y:26},{x:78,y:27.5},{x:82,y:27.5},{x:86,y:27.5},{x:90,y:26},{x:76,y:24},{x:88,y:24},{x:82,y:23.5}];
+const agentEls={};
+departments.forEach(d=>{
+  const el=document.createElement("div");
+  el.className="mini-agent";
+  el.dataset.agent=d.head;
+  el.title=`${d.head} - ${d.title} phòng ${d.code}`;
+  el.innerHTML=`${d.icon}<small>${d.head}</small>`;
+  el.style.left=homePos[d.code].x+"%";
+  el.style.top=homePos[d.code].y+"%";
+  agentsLayer.appendChild(el);
+  agentEls[d.head]=el;
+});
+function destPos(event,index){
+  if(event.to_room==="MEETING") return meetingSeats[index%meetingSeats.length];
+  if(event.to_room==="TRI") return {x:24+(index%3)*4,y:25};
+  const code=String(event.to_room).padStart(2,"0");
+  const home=homePos[code];
+  if(!home) return homePos[event.department_code];
+  return {x:home.x+(event.agent_name==="AURELION"?-5:5),y:home.y};
+}
+function corridorPath(from,to){
+  const corridors=[31.6,48,63.5,79.3];
+  const nearest=y=>corridors.reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a,corridors[0]);
+  const fy=nearest(from.y), ty=nearest(to.y);
+  const vx=[25,50.3,74.3].reduce((a,b)=>Math.abs(b-(from.x+to.x)/2)<Math.abs(a-(from.x+to.x)/2)?b:a,50.3);
+  return [from,{x:from.x,y:fy},{x:vx,y:fy},{x:vx,y:ty},{x:to.x,y:ty},to];
+}
+function pointOnPath(path,progress){
+  const segs=[];let total=0;
+  for(let i=0;i<path.length-1;i++){const dx=path[i+1].x-path[i].x,dy=(path[i+1].y-path[i].y)*1.78;const len=Math.hypot(dx,dy);segs.push(len);total+=len;}
+  let dist=Math.max(0,Math.min(1,progress))*total;
+  for(let i=0;i<segs.length;i++){
+    if(dist<=segs[i]||i===segs.length-1){
+      const r=segs[i]?dist/segs[i]:0;
+      return {x:path[i].x+(path[i+1].x-path[i].x)*r,y:path[i].y+(path[i+1].y-path[i].y)*r};
+    }
+    dist-=segs[i];
+  }
+  return path[path.length-1];
+}
+const presenceLabels={in_room:"đang ở phòng",working:"đang làm việc",waiting_approval:"đang chờ Tri phê duyệt",meeting:"đang họp",inspecting:"đang kiểm tra",collaborating:"đang phối hợp",moving:"đang di chuyển",returning:"đang quay về"};
+async function refreshPresence(){
+  try{
+    const cfg=window.LUMIEL_CONFIG;
+    const now=new Date().toISOString();
+    const url=`${cfg.supabaseUrl}/rest/v1/lumiel_agent_events_public?select=*&status=in.(scheduled,moving,active,waiting_approval,returning)&starts_at=lte.${encodeURIComponent(now)}&or=(ends_at.is.null,ends_at.gt.${encodeURIComponent(now)})&order=starts_at.desc`;
+    const res=await fetch(url,{headers:{apikey:cfg.supabaseAnonKey,Authorization:`Bearer ${cfg.supabaseAnonKey}`}});
+    const events=res.ok?await res.json():[];
+    const byAgent={};
+    events.forEach((e,i)=>{if(!byAgent[e.agent_name])byAgent[e.agent_name]={event:e,index:i};});
+    agentRoutes.innerHTML="";
+    const activeTitles=[];
+    departments.forEach(d=>{
+      const el=agentEls[d.head];
+      const found=byAgent[d.head];
+      if(!found){
+        el.style.left=homePos[d.code].x+"%";el.style.top=homePos[d.code].y+"%";
+        el.classList.remove("is-moving");el.title=`${d.head} đang ở phòng ${d.code}`;
+        return;
+      }
+      const e=found.event;
+      const dest=destPos(e,found.index);
+      const path=corridorPath(homePos[d.code],dest);
+      let progress=1,phase=e.presence_status;
+      if(e.ends_at){
+        const start=new Date(e.starts_at).getTime(),end=new Date(e.ends_at).getTime(),t=Date.now();
+        const ratio=Math.max(0,Math.min(1,(t-start)/Math.max(1,end-start)));
+        if(ratio<0.25){progress=ratio/0.25;phase="moving";}
+        else if(ratio>0.75){progress=1-(ratio-0.75)/0.25;phase="returning";}
+      }
+      const pos=pointOnPath(path,progress);
+      el.style.left=pos.x+"%";el.style.top=pos.y+"%";
+      el.classList.toggle("is-moving",phase==="moving"||phase==="returning");
+      el.title=`${d.head} ${presenceLabels[phase]||phase}: ${e.title_public}`;
+      if(progress>0&&progress<1){
+        const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+        line.setAttribute("points",path.map(p=>`${p.x},${p.y}`).join(" "));
+        agentRoutes.appendChild(line);
+      }
+      if(!activeTitles.includes(e.title_public))activeTitles.push(e.title_public);
+    });
+    presenceStatus.textContent=activeTitles.length
+      ? `Đang có việc thật: ${activeTitles.join(" - ")}. Trưởng phòng chỉ di chuyển theo sự kiện này, xong sẽ quay về phòng.`
+      : "Hiện không có sự kiện công khai đang diễn ra. Mười ba trưởng phòng đang ở yên trong phòng của mình, không di chuyển trang trí.";
+  }catch(err){
+    presenceStatus.textContent="Chưa đọc được hiện diện thật lúc này. Các trưởng phòng vẫn ở yên trong phòng của mình.";
+  }
+}
+refreshPresence();
+setInterval(refreshPresence,5000);
