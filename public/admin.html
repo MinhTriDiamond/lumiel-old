@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khu vực riêng tư - LUMIEL</title><link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">LUMIEL</a><nav><a href="/">Văn phòng công khai</a></nav></header>
+<main class="admin-main">
+  <section class="section">
+    <p class="eyebrow">Khu vực riêng tư</p><h1>Quản trị Công ty LUMIEL</h1>
+    <p>Chỉ tài khoản được Tri cấp quyền mới đọc được nhiệm vụ nội bộ, bộ nhớ, phê duyệt, khách hàng thật và nhật ký.</p>
+    <form id="authForm" class="form narrow">
+      <label>Email<input id="email" type="email" required autocomplete="email"></label>
+      <label>Mật khẩu<input id="password" type="password" required autocomplete="current-password"></label>
+      <div class="actions"><button class="button" type="submit">Đăng nhập</button>
+      <button id="signUpBtn" class="button ghost" type="button">Tạo tài khoản</button></div>
+      <p id="authStatus" class="form-status" role="status"></p>
+    </form>
+    <div id="adminPanel" hidden>
+      <div class="section-head"><h2>Dữ liệu riêng tư</h2><button id="signOutBtn" class="button small ghost" type="button">Đăng xuất</button></div>
+      <div class="admin-grid">
+        <article><h3>Nhu cầu mới</h3><div id="leadsList" class="list"></div></article>
+        <article><h3>Nhiệm vụ khách hàng</h3><div id="tasksList" class="list"></div></article>
+        <article><h3>Phê duyệt</h3><div id="approvalsList" class="list"></div></article>
+        <article><h3>Bộ nhớ phòng ban</h3><div id="memoriesList" class="list"></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/assets/config.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

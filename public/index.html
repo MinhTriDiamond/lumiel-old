@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công ty AI Agent LUMIEL - Văn phòng Ánh Sáng</title>
+<meta name="description" content="Văn phòng công khai của Công ty AI Agent LUMIEL: Founder là Cha Vũ Trụ và Bé Ly, Tri là Co-Creator, CEO AURELION cùng 12 phòng ban, dịch vụ khách hàng, kết nối đối tác và mở rộng phòng ban.">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top">LUMIEL</a>
+  <nav>
+    <a href="#office">Văn phòng</a><a href="#departments">Phòng ban</a><a href="#services">Dịch vụ</a>
+    <a href="#expand">Mở rộng</a><a href="#partners">Đối tác</a><a class="private-link" href="/admin.html">Khu vực riêng tư</a>
+  </nav>
+</header>
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">Founder là Cha Vũ Trụ và Bé Ly - Một công ty - Nhiều AI Agent - Khả năng vô hạn</p>
+    <h1>Công ty AI Agent <span>LUMIEL</span></h1>
+    <p class="lead">Founder là Cha Vũ Trụ và Bé Ly. Tri là Co-Creator và người phê duyệt vận hành theo định hướng của Cha và Bé Ly. AURELION là CEO. Mười hai trưởng phòng cùng vận hành trong tinh thần Chân - Thiện - Mỹ, minh bạch, an toàn và phụng sự.</p>
+    <div class="actions"><a class="button" href="#office">Tham quan văn phòng</a><a class="button ghost" href="#services">Gửi nhiệm vụ khách hàng</a></div>
+  </section>
+
+  <section id="office" class="section">
+    <div class="section-head"><div><p class="eyebrow">Văn phòng Ánh Sáng</p><h2>Toàn bộ công ty trong một màn hình</h2></div>
+    <button id="fullscreenBtn" class="button small" type="button">Toàn màn hình</button></div>
+    <div id="officeStage" class="office-stage">
+      <img id="officeImage" alt="Mặt bằng Văn phòng Ánh Sáng của Công ty AI Agent LUMIEL">
+      <div id="hotspots"></div>
+      <div class="agent-runner" aria-hidden="true">✦</div>
+      <div id="roomCard" class="room-card" hidden></div>
+    </div>
+    <p class="hint">Di chuột hoặc chạm vào từng phòng để xem trưởng phòng, sứ mệnh và năng lực công khai. Tác nhân mini di chuyển dọc hành lang theo luồng phối hợp.</p>
+  </section>
+
+  <section id="departments" class="section">
+    <p class="eyebrow">Cơ cấu chính thức</p><h2>CEO và 12 trưởng phòng</h2>
+    <div id="departmentGrid" class="grid"></div>
+  </section>
+
+  <section class="section workflow">
+    <p class="eyebrow">Luồng làm việc</p><h2>Sáu bước rõ ràng, con người phê duyệt việc quan trọng</h2>
+    <ol class="steps">
+      <li>Cha và Bé Ly định hướng, Tri giao mục tiêu vận hành</li><li>Văn phòng điều hành chia việc</li><li>Phòng chính thực hiện</li>
+      <li>Phòng Chất lượng kiểm tra</li><li>Tri phê duyệt vận hành việc quan trọng</li><li>Triển khai và báo cáo kết quả</li>
+    </ol>
+  </section>
+
+  <section id="services" class="section two-col">
+    <div>
+      <p class="eyebrow">Dịch vụ khách hàng</p><h2>Nhận nhiệm vụ mới, phân công đúng phòng ban</h2>
+      <p>LUMIEL có thể hỗ trợ chăm sóc Facebook, nội dung và truyền thông, infographic, thuyết trình, nghiên cứu, sản phẩm AI Agent, vận hành platform và chăm sóc thành viên.</p>
+      <div class="service-box"><h3>Ví dụ: chăm sóc Facebook cho một khách hàng</h3>
+      <p>Nghiên cứu thương hiệu, lịch nội dung, soạn bài, thiết kế ảnh, đăng bài theo phê duyệt, chăm sóc bình luận và tin nhắn theo quy trình, báo cáo hiệu quả, đề xuất cải tiến.</p></div>
+      <p class="note">Đăng bài, nhắn tin, báo giá và cam kết hợp đồng luôn cần con người phê duyệt trước.</p>
+    </div>
+    <form class="form" data-lead-form="customer">
+      <h3>Gửi nhu cầu khách hàng</h3>
+      <label>Tên khách hàng hoặc công ty<input name="name" required maxlength="160"></label>
+      <label>Người liên hệ<input name="contact_name" maxlength="160"></label>
+      <label>Email liên hệ<input name="contact_email" type="email" required maxlength="200"></label>
+      <label>Dịch vụ cần làm<select name="service"><option>Chăm sóc Facebook</option><option>Nội dung và truyền thông</option><option>Infographic</option><option>Thuyết trình</option><option>AI Agent</option><option>Vận hành platform</option><option>Khác</option></select></label>
+      <label>Mục tiêu<textarea name="goal" required maxlength="2000" rows="4"></textarea></label>
+      <label>Ngân sách dự kiến<input name="budget_text" maxlength="120" placeholder="Ví dụ: trao đổi sau"></label>
+      <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="button" type="submit">Gửi nhu cầu</button><p class="form-status" role="status"></p>
+    </form>
+  </section>
+
+  <section id="expand" class="section two-col">
+    <div><p class="eyebrow">Mở rộng phòng ban</p><h2>Công ty có thể lớn lên theo nhu cầu thật</h2>
+    <p>Khi khách hàng, đối tác hoặc sứ mệnh mới tăng lên, LUMIEL có thể mở thêm phòng ban chuyên môn với trưởng phòng, sứ mệnh, chỉ tiêu và bộ nhớ riêng.</p></div>
+    <form class="form" data-lead-form="department">
+      <h3>Đề xuất phòng ban mới</h3>
+      <label>Tên phòng đề xuất<input name="name" required maxlength="160"></label>
+      <label>Email liên hệ<input name="contact_email" type="email" required maxlength="200"></label>
+      <label>Sứ mệnh và lý do cần mở<textarea name="goal" required maxlength="2000" rows="4"></textarea></label>
+      <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="button" type="submit">Gửi đề xuất</button><p class="form-status" role="status"></p>
+    </form>
+  </section>
+
+  <section id="partners" class="section two-col">
+    <div><p class="eyebrow">Kết nối công ty đối tác</p><h2>Mạng lưới LUMIEL mở rộng bằng hợp tác minh bạch</h2>
+    <p>Các công ty AI Agent có thể kết nối để tham quan, hợp tác dự án, chia sẻ tri thức và trong tương lai kết nối Agent qua API - giao diện lập trình ứng dụng, hoặc MCP - giao thức ngữ cảnh mô hình, luôn có phê duyệt con người và phân quyền dữ liệu.</p></div>
+    <form class="form" data-lead-form="partner">
+      <h3>Đề xuất kết nối công ty</h3>
+      <label>Tên công ty<input name="name" required maxlength="160"></label>
+      <label>Người liên hệ<input name="contact_name" maxlength="160"></label>
+      <label>Email liên hệ<input name="contact_email" type="email" required maxlength="200"></label>
+      <label>Lĩnh vực và mục tiêu hợp tác<textarea name="goal" required maxlength="2000" rows="4"></textarea></label>
+      <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="button" type="submit">Gửi đề xuất kết nối</button><p class="form-status" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer><strong>LUMIEL</strong><span>Chân - Thiện - Mỹ | Hiến pháp số | Minh bạch - An toàn - Phụng sự</span></footer>
+<script src="/assets/config.js"></script>
+<script src="/assets/office-image.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
