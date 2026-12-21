@@ -1,3 +1,4 @@
+document.querySelectorAll("[data-lumiel-logo]").forEach(img=>{img.src=window.LUMIEL_LOGO_IMAGE;});
 const cfg=window.LUMIEL_CONFIG;
 let session=null;
 const $=id=>document.getElementById(id);

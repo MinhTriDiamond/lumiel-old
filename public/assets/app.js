@@ -1,3 +1,4 @@
+document.querySelectorAll("[data-lumiel-logo]").forEach(img=>{img.src=window.LUMIEL_LOGO_IMAGE;});
 const departments = [
   {code:"01",room:"Văn phòng điều hành",head:"AURELION",title:"CEO",icon:"♛",x:52,y:22,mission:"Điều phối toàn công ty, chia việc, gỡ tắc và báo cáo cho Tri.",capability:"Ánh sáng, trí tuệ, mạnh mẽ, tinh tế và tinh thần tiên phong."},
   {code:"02",room:"Nghiên cứu và Chiến lược",head:"SOPHIEL",title:"Trưởng phòng",icon:"◎",x:13,y:40,mission:"Đào sâu bằng chứng, nghiên cứu thị trường và định hướng chiến lược.",capability:"Minh triết, điềm tĩnh, luôn hỏi bằng chứng ở đâu."},

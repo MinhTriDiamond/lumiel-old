@@ -100,3 +100,11 @@
 - Kiểm chứng thật: sự kiện CEO AURELION kiểm tra Phòng 06 hiện công khai đúng, sau đó ghi kết quả và đóng sự kiện. Nhiệm vụ kiểm thử nội bộ đánh dấu `is_test` tạo 3 sự kiện họp tới Phòng họp chung, anon không đọc được nhiệm vụ, sau đó đóng `test_closed` và hoàn thành sự kiện, không để dữ liệu giả thành việc thật.
 - Deploy Cloudflare: https://1f6c729e.lumiel-6wf.pages.dev/ - trang chủ và `/admin` HTTP 200.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
+
+## Logo chính thức LUMIEL - 21 tháng 12 năm 2026
+
+- Tri chốt dùng ảnh logo Công ty LUMIEL làm logo chính thức của công ty và trang web.
+- Logo gốc được tối ưu WebP 800 x 800 khoảng 252 KB cho hiển thị lớn và ảnh chia sẻ, bản nhỏ 256 x 256 khoảng 35 KB cho favicon. Không tự vẽ lại logo.
+- Logo hiển thị ở thanh điều hướng dạng tròn gọn, phần giới thiệu công ty dạng lớn trang trọng, khu vực riêng tư `/admin`, favicon và ảnh chia sẻ mạng xã hội.
+- Deploy Cloudflare: https://13e130d6.lumiel-6wf.pages.dev/ - trang chủ, `/admin`, logo và favicon đều HTTP 200.
+- Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
