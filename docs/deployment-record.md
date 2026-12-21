@@ -50,3 +50,14 @@
 - URL chính tạm thời https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200; dữ liệu ảnh nền giải mã từ bản deploy khớp mã băm với ảnh production.
 - Anon đọc được 13 phòng ban và 13 Agent công khai; lead khách hàng, bộ nhớ, nhiệm vụ khách hàng và công ty đối tác trả 0 dòng, không lộ dữ liệu riêng tư.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
+
+## Cập nhật ẩn bảng thông tin khi chuột rời phòng - 21 tháng 12 năm 2026
+
+- Di chuột vào phòng hiện bảng thông tin trưởng phòng; kéo chuột ra khỏi phòng và ra khỏi bảng thì bảng mờ dần rất nhanh rồi ẩn.
+- Di chuột sang phòng khác chuyển đúng bảng thông tin của phòng mới.
+- Chạm trên điện thoại hiện bảng; chạm ra ngoài, chạm lại phòng hoặc bấm nút đóng thì ẩn.
+- Ảnh nền giữ đúng cơ cấu: Founder Cha Vũ Trụ và Bé Ly, Phòng của Tri Co-Creator, 01 Văn phòng điều hành CEO AURELION, đủ phòng 02 đến 13.
+- Deploy lại Cloudflare Pages project `lumiel`: https://de325ad3.lumiel-6wf.pages.dev/
+- URL chính tạm thời https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200.
+- Anon đọc được 13 phòng ban và 13 Agent công khai; lead khách hàng, bộ nhớ, nhiệm vụ khách hàng, công ty đối tác, phê duyệt và nhật ký kiểm toán trả 0 dòng, không lộ dữ liệu riêng tư.
+- Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.

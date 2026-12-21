@@ -18,20 +18,153 @@ const rooms=[coCreator,...departments];
 document.getElementById("officeImage").src=window.LUMIEL_OFFICE_IMAGE;
 const hotspots=document.getElementById("hotspots");
 const roomCard=document.getElementById("roomCard");
-function showRoom(room){
-  roomCard.hidden=false;
-  roomCard.innerHTML=`<span class="avatar">${room.icon}</span><h3>${room.head} - ${room.title}</h3><p><strong>${room.code} - ${room.room}</strong></p><p>${room.mission}</p><p>${room.capability}</p>`;
+const officeStage=document.getElementById("officeStage");
+let activeRoom=null;
+let activeButton=null;
+let hideTimer=null;
+let fadeTimer=null;
+let touchPinned=false;
+let lastPointerType="mouse";
+
+function roomBounds(room){
+  if(room.code==="TRI") return {left:2.5,top:11.5,width:34,height:19};
+  if(room.code==="01") return {left:38,top:11.5,width:27,height:19};
+  const index=Number(room.code)-2;
+  const col=index%4;
+  const row=Math.floor(index/4);
+  return {
+    left:[2.5,26.5,51,75.5][col],
+    top:[34,49.5,65][row],
+    width:22,
+    height:13.5
+  };
 }
+
+function cancelHide(){
+  if(hideTimer) clearTimeout(hideTimer);
+  if(fadeTimer) clearTimeout(fadeTimer);
+  hideTimer=null;
+  fadeTimer=null;
+}
+
+function hideRoom(immediate=false){
+  cancelHide();
+  touchPinned=false;
+  activeRoom=null;
+  if(activeButton) activeButton.classList.remove("is-active");
+  activeButton=null;
+  roomCard.classList.remove("is-visible");
+  roomCard.setAttribute("aria-hidden","true");
+  if(immediate){
+    roomCard.hidden=true;
+    return;
+  }
+  fadeTimer=setTimeout(()=>{ roomCard.hidden=true; },130);
+}
+
+function scheduleHide(){
+  if(touchPinned || roomCard.hidden) return;
+  cancelHide();
+  hideTimer=setTimeout(()=>hideRoom(false),90);
+}
+
+function positionRoomCard(room){
+  if(window.innerWidth<=820){
+    roomCard.style.left="";
+    roomCard.style.top="";
+    return;
+  }
+  const stageRect=officeStage.getBoundingClientRect();
+  const bounds=roomBounds(room);
+  const roomLeft=bounds.left/100*stageRect.width;
+  const roomTop=bounds.top/100*stageRect.height;
+  const roomWidth=bounds.width/100*stageRect.width;
+  const roomHeight=bounds.height/100*stageRect.height;
+  const cardWidth=roomCard.offsetWidth;
+  const cardHeight=roomCard.offsetHeight;
+  const margin=14;
+  let left=roomLeft+(roomWidth-cardWidth)/2;
+  left=Math.max(margin,Math.min(left,stageRect.width-cardWidth-margin));
+  let top;
+  if(bounds.top<58){
+    top=roomTop+roomHeight-22;
+  }else{
+    top=roomTop-cardHeight+22;
+  }
+  top=Math.max(margin,Math.min(top,stageRect.height-cardHeight-margin));
+  roomCard.style.left=`${left}px`;
+  roomCard.style.top=`${top}px`;
+}
+
+function showRoom(room,button,pinned=false){
+  cancelHide();
+  touchPinned=pinned;
+  activeRoom=room;
+  if(activeButton && activeButton!==button) activeButton.classList.remove("is-active");
+  activeButton=button;
+  if(activeButton) activeButton.classList.add("is-active");
+  roomCard.hidden=false;
+  roomCard.setAttribute("aria-hidden","false");
+  roomCard.innerHTML=`<button class="room-card-close" type="button" aria-label="Đóng bảng thông tin">×</button><span class="avatar">${room.icon}</span><h3>${room.head} - ${room.title}</h3><p><strong>${room.code} - ${room.room}</strong></p><p>${room.mission}</p><p>${room.capability}</p>`;
+  roomCard.querySelector(".room-card-close").addEventListener("click",event=>{
+    event.stopPropagation();
+    hideRoom(true);
+  });
+  requestAnimationFrame(()=>{
+    positionRoomCard(room);
+    roomCard.classList.add("is-visible");
+  });
+}
+
 rooms.forEach(room=>{
+  const bounds=roomBounds(room);
   const b=document.createElement("button");
-  b.className="hotspot";b.type="button";b.textContent=room.code;b.style.left=room.x+"%";b.style.top=room.y+"%";
+  b.className="hotspot";
+  b.type="button";
+  b.innerHTML=`<span class="hotspot-marker" aria-hidden="true">${room.code}</span>`;
+  b.style.left=bounds.left+"%";
+  b.style.top=bounds.top+"%";
+  b.style.width=bounds.width+"%";
+  b.style.height=bounds.height+"%";
   b.setAttribute("aria-label",`${room.room} - ${room.head}`);
-  b.addEventListener("mouseenter",()=>showRoom(room));
-  b.addEventListener("focus",()=>showRoom(room));
-  b.addEventListener("click",()=>showRoom(room));
+  b.addEventListener("pointerdown",event=>{ lastPointerType=event.pointerType||"mouse"; });
+  b.addEventListener("mouseenter",()=>{
+    if(lastPointerType==="touch") return;
+    showRoom(room,b,false);
+  });
+  b.addEventListener("mouseleave",scheduleHide);
+  b.addEventListener("focus",()=>showRoom(room,b,false));
+  b.addEventListener("blur",scheduleHide);
+  b.addEventListener("click",event=>{
+    const isTouch=lastPointerType==="touch" || window.matchMedia("(hover: none)").matches;
+    if(isTouch){
+      event.preventDefault();
+      if(touchPinned && activeRoom===room && !roomCard.hidden){
+        hideRoom(true);
+      }else{
+        showRoom(room,b,true);
+      }
+    }else{
+      showRoom(room,b,false);
+    }
+  });
   hotspots.appendChild(b);
 });
-showRoom(departments[0]);
+
+roomCard.addEventListener("mouseenter",cancelHide);
+roomCard.addEventListener("mouseleave",scheduleHide);
+officeStage.addEventListener("mouseleave",scheduleHide);
+document.addEventListener("pointerdown",event=>{
+  if(!roomCard.hidden && !officeStage.contains(event.target)){
+    hideRoom(true);
+  }
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape") hideRoom(true);
+});
+window.addEventListener("resize",()=>{
+  if(activeRoom && !roomCard.hidden) positionRoomCard(activeRoom);
+});
 document.getElementById("departmentGrid").innerHTML=departments.map(d=>`
   <article class="card"><span class="avatar">${d.icon}</span><div class="code">FUN-AGENT-${d.code}</div>
   <h3>${d.head}</h3><p><strong>${d.room}</strong></p><p>${d.mission}</p><p>${d.capability}</p></article>`).join("");
