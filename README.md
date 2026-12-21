@@ -20,7 +20,7 @@ Bản chính công khai của Công ty AI Agent LUMIEL để mọi người tham
 
 - Giao diện: HTML, CSS, JavaScript thuần trong `public/`.
 - Deploy: Cloudflare Pages, thư mục xuất bản `public`, không cần lệnh build.
-- Backend: Supabase project FUN Core API, bảng tiền tố `lumiel_`, RLS bật mọi bảng.
+- Backend: Supabase project riêng LUMIEL, ref `jiyfllpjnnuesznwdvgq`, region eu-west-1, bảng tiền tố `lumiel_`, RLS bật mọi bảng.
 - Đăng nhập riêng tư: Supabase Auth tại `/admin.html`, chỉ email trong `lumiel_admin_users` mới đọc dữ liệu riêng tư.
 - Secret: không commit `.env` thật, không đưa service role key vào frontend. `supabaseAnonKey` là khóa công khai bị giới hạn bởi RLS.
 
