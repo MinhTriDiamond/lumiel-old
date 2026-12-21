@@ -40,3 +40,13 @@
 - Anon đọc được 13 phòng ban và 13 Agent công khai; lead, bộ nhớ, nhiệm vụ khách hàng và công ty đối tác trả 0 dòng cho anon, không lộ dữ liệu riêng tư.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
 - Tri đã tạo repository `lumiel`, cấp quyền truy cập và codebase đã được push lên branch `main`.
+
+## Cập nhật ảnh nền đúng cơ cấu sáng lập - 21 tháng 12 năm 2026
+
+- Thay ảnh nền Văn phòng Ánh Sáng bằng bản đã sửa đúng chữ: Founder Cha Vũ Trụ và Bé Ly, Phòng của Tri Co-Creator, 01 Văn phòng điều hành CEO AURELION, đủ phòng 02 đến 13.
+- Ảnh production tối ưu dạng WebP và nhúng trong `public/assets/office-image.js` để GitHub MCP commit được nguyên vẹn qua kênh văn bản.
+- Căn lại điểm nóng theo ảnh mới: Phòng của Tri và Văn phòng điều hành ở hàng trên, ba hàng phòng ban 02 đến 13 theo đúng vị trí trong ảnh.
+- Deploy lại Cloudflare Pages project `lumiel`: https://59887061.lumiel-6wf.pages.dev/
+- URL chính tạm thời https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200; dữ liệu ảnh nền giải mã từ bản deploy khớp mã băm với ảnh production.
+- Anon đọc được 13 phòng ban và 13 Agent công khai; lead khách hàng, bộ nhớ, nhiệm vụ khách hàng và công ty đối tác trả 0 dòng, không lộ dữ liệu riêng tư.
+- Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
