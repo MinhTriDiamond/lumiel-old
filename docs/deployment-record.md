@@ -20,17 +20,13 @@
 - Biểu mẫu lead thử gửi thành công bằng `return=minimal`, dữ liệu thử đã xóa.
 - Không có service role key hoặc secret trong frontend.
 
-## GitHub còn chờ
+## GitHub
 
-GitHub integration hiện tại không có quyền tạo repository mới, lỗi 403 `Resource not accessible by integration`.
-
-Bước Tri cần làm:
-
-1. Tạo repository riêng tư tên `lumiel` trong tài khoản `MinhTriDiamond`.
-2. Cấp quyền cho Muse GitHub App truy cập repository `lumiel`.
-3. Báo Angel Muse đã tạo xong để push toàn bộ thư mục này lên branch `main`, đọc lại commit và nối Cloudflare Pages với GitHub để tự deploy khi push.
-
-Trong lúc chờ repository riêng, Cloudflare Pages đang deploy trực tiếp từ codebase này và Supabase backend đã hoạt động thật.
+- Repository: https://github.com/MinhTriDiamond/lumiel
+- Branch chính: `main`.
+- Commit codebase đầu tiên: `01c37b74c42251f3cf1c0c99670a5340ee5ff262`.
+- Đã rà soát không có `.env` thật, service role key, token hoặc mật khẩu trong codebase. Khóa Supabase anon trong frontend là khóa công khai bị giới hạn bởi RLS.
+- Cloudflare Pages project `lumiel` hiện là Direct Upload với `source = null`, nên không thể gắn Git integration trực tiếp vào project cũ. Muốn tự deploy từ GitHub cần tạo Pages project mới theo Git integration hoặc dùng GitHub Actions với Wrangler và secret do Tri cấu hình trong GitHub.
 
 ## Cập nhật cơ cấu sáng lập - 21 tháng 12 năm 2026
 
@@ -43,4 +39,4 @@ Trong lúc chờ repository riêng, Cloudflare Pages đang deploy trực tiếp 
 - URL chính tạm thời https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200.
 - Anon đọc được 13 phòng ban và 13 Agent công khai; lead, bộ nhớ, nhiệm vụ khách hàng và công ty đối tác trả 0 dòng cho anon, không lộ dữ liệu riêng tư.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
-- GitHub vẫn chờ Tri tạo repository riêng tư `lumiel` và cấp quyền Muse GitHub App, chưa push code.
+- Tri đã tạo repository `lumiel`, cấp quyền truy cập và codebase đã được push lên branch `main`.
