@@ -18,6 +18,56 @@
       <p id="authStatus" class="form-status" role="status"></p>
     </form>
     <div id="adminPanel" hidden>
+                  <div class="section-head"><h2>Phòng họp giao việc của Tri</h2><a class="button small ghost" href="/#office" target="_blank" rel="noopener">Mở Văn phòng Ánh Sáng</a></div>
+      <p>Tri giao việc như một buổi họp thật. CEO AURELION tiếp nhận, chia phòng chính, phòng hỗ trợ và phòng kiểm tra. Trưởng phòng liên quan tới Phòng họp chung khi việc toàn công ty hoặc cần phối hợp, họp xong quay về phòng làm việc. Không tự gửi ra ngoài, đăng bài, nhắn khách hàng, báo giá, ký kết, chi tiền hay thay đổi hệ thống thật khi Tri chưa phê duyệt đúng phạm vi.</p>
+      <form id="assignForm" class="form">
+        <label>Tiêu đề việc<input name="title" required minlength="3" maxlength="240" placeholder="Ví dụ: Chuẩn bị bài giới thiệu Công ty LUMIEL"></label>
+        <label>Nội dung giao việc của Tri<textarea name="detail" rows="6" required placeholder="Tri viết mục tiêu, bối cảnh và điều cần làm tại đây..."></textarea></label>
+        <label>Giao cho<select name="scope"><option value="company">Toàn công ty</option><option value="ceo">CEO AURELION</option><option value="department">Một phòng ban</option><option value="multi">Nhiều phòng ban</option></select></label>
+        <fieldset><legend>Phòng ban liên quan</legend><div id="deptChecks" class="dept-checks"></div></fieldset>
+        <label>Phòng chính<select name="primary" class="dept-select"></select></label>
+        <label>Phòng kiểm tra<select name="reviewer" class="dept-select"></select></label>
+        <label>Ưu tiên<select name="priority"><option value="low">Thấp</option><option value="normal" selected>Bình thường</option><option value="high">Cao</option><option value="urgent">Khẩn cấp thật sự</option></select></label>
+        <label>Hạn hoàn thành<input name="due_at" type="datetime-local"></label>
+        <label>Ngân sách trần USD<input name="budget_cap" type="number" min="0" step="0.01" value="0"></label>
+        <label>Mức phê duyệt<select name="approval_level"><option value="tri_important" selected>Tri duyệt việc quan trọng</option><option value="tri_all">Tri duyệt mọi bước ra ngoài</option><option value="none">Trong phạm vi nội bộ đã duyệt</option></select></label>
+        <label>Dữ liệu được phép dùng<textarea name="allowed_data" rows="2" placeholder="Ví dụ: bài công khai của Cha và Thầy, tài liệu trong kho tri thức"></textarea></label>
+        <label>Kết quả mong muốn<textarea name="expected_result" rows="3"></textarea></label>
+        <label>Thời lượng họp phút<input name="minutes" type="number" min="2" max="240" value="20"></label>
+        <button class="button" type="submit">Gửi việc vào buổi họp LUMIEL</button>
+        <p class="form-status" role="status"></p>
+      </form>
+      <article><h3>Bảng nhiệm vụ Tri đã giao</h3><div id="assignTasksList" class="list"></div></article>
+      <div class="section-head"><h2>Sự kiện hiện diện trưởng phòng</h2></div>
+      <p>Chỉ tạo sự kiện khi có việc thật. Trưởng phòng sẽ di chuyển đúng sự kiện, xong quay về phòng. Nội dung chi tiết giữ riêng tư, trang công khai chỉ thấy tiêu đề an toàn.</p>
+      <div class="admin-grid">
+        <form id="meetingForm" class="form"><h3>Giao việc toàn công ty - họp Phòng họp chung</h3>
+          <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200" placeholder="Họp toàn công ty LUMIEL"></label>
+          <label>Chi tiết riêng tư<textarea name="detail" rows="3"></textarea></label>
+          <label>Thời lượng phút<input name="minutes" type="number" min="2" max="240" value="30" required></label>
+          <button class="button" type="submit">Tạo nhiệm vụ và họp thật</button><p class="form-status"></p></form>
+        <form id="inspectionForm" class="form"><h3>CEO AURELION kiểm tra một phòng</h3>
+          <label>Phòng kiểm tra<select name="room" id="inspectionRoom"></select></label>
+          <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200" placeholder="CEO kiểm tra Phòng 06"></label>
+          <label>Ghi nhận riêng tư<textarea name="detail" rows="3"></textarea></label>
+          <label>Thời lượng phút<input name="minutes" type="number" min="2" max="240" value="15" required></label>
+          <button class="button" type="submit">Tạo sự kiện kiểm tra thật</button><p class="form-status"></p></form>
+        <form id="taskForm" class="form"><h3>Giao nhiệm vụ phòng chính - hỗ trợ - kiểm tra</h3>
+          <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200"></label>
+          <label>Chi tiết riêng tư<textarea name="detail" rows="3"></textarea></label>
+          <label>Phòng chính<select name="primary" class="dept-select"></select></label>
+          <label>Phòng hỗ trợ<select name="support" class="dept-select"></select></label>
+          <label>Phòng kiểm tra<select name="reviewer" class="dept-select"></select></label>
+          <label>Thời lượng phút<input name="minutes" type="number" min="2" max="480" value="60" required></label>
+          <button class="button" type="submit">Giao nhiệm vụ thật</button><p class="form-status"></p></form>
+        <form id="approvalForm" class="form"><h3>Chờ Tri phê duyệt</h3>
+          <label>Trưởng phòng mang hồ sơ<select name="dept" class="dept-select"></select></label>
+          <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200" placeholder="Chờ Tri phê duyệt vận hành"></label>
+          <label>Chi tiết riêng tư<textarea name="detail" rows="3"></textarea></label>
+          <label>Thời lượng chờ phút<input name="minutes" type="number" min="2" max="1440" value="60" required></label>
+          <button class="button" type="submit">Tạo trạng thái chờ phê duyệt</button><p class="form-status"></p></form>
+      </div>
+      <article><h3>Sự kiện hiện diện gần nhất</h3><div id="eventsList" class="list"></div></article>
       <div class="section-head"><h2>Dữ liệu riêng tư</h2><button id="signOutBtn" class="button small ghost" type="button">Đăng xuất</button></div>
       <div class="admin-grid">
         <article><h3>Nhu cầu mới</h3><div id="leadsList" class="list"></div></article>
