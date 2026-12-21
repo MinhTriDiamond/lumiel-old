@@ -72,3 +72,19 @@
 - URL chính tạm thời https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200; CSS đang phục vụ khớp codebase.
 - Anon đọc được 13 phòng ban và 13 Agent công khai; lead khách hàng, bộ nhớ, nhiệm vụ khách hàng, công ty đối tác, phê duyệt và nhật ký kiểm toán trả 0 dòng, không lộ dữ liệu riêng tư.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
+
+## Chuyển sang Supabase project riêng LUMIEL - 21 tháng 12 năm 2026
+
+- Tri cấp thêm tài khoản Supabase riêng cho LUMIEL qua trang bảo mật.
+- Supabase project riêng: LUMIEL, ref `jiyfllpjnnuesznwdvgq`, region eu-west-1, trạng thái ACTIVE_HEALTHY.
+- Đã áp migration backend và migration cơ cấu sáng lập vào project riêng: Founder Cha Vũ Trụ và Bé Ly, Co-Creator Tri, CEO AURELION và 12 trưởng phòng.
+- RLS bật trên toàn bộ 10 bảng `lumiel_`, GRANT rõ ràng cho anon, authenticated và service_role.
+- Seed 13 phòng ban công khai và 13 Agent công khai. Email quản trị của Tri trong allowlist, không tạo mật khẩu.
+- Dữ liệu riêng tư cũ trong FUN Core API bằng 0 ở mọi bảng riêng tư, nên không có dữ liệu riêng tư cần chuyển. Dữ liệu LUMIEL cũ trong FUN Core API ref `sfhvyoaklveysxshvzvw` giữ làm dự phòng, chưa xóa.
+- Frontend production dùng Supabase URL và anon key công khai của project LUMIEL riêng. Không có service role key, token hay mật khẩu trong code.
+- Kiểm chứng anon: đọc được 13 phòng ban và 13 Agent công khai; lead khách hàng, bộ nhớ, nhiệm vụ khách hàng, công ty đối tác, phê duyệt, nhật ký kiểm toán và danh sách quản trị đều trả 0 dòng.
+- Biểu mẫu lead thử gửi thành công HTTP 201, dữ liệu thử đã xóa, kiểm tra lại còn 0 lead.
+- Deploy lại Cloudflare Pages project `lumiel`: https://61c2e8f8.lumiel-6wf.pages.dev/
+- URL chính https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200, cấu hình đang phục vụ trỏ về Supabase project riêng LUMIEL.
+- Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
+- Chỉ dùng một bản production duy nhất: code GitHub, deploy Cloudflare, backend Supabase project riêng LUMIEL.
