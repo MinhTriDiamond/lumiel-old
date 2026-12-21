@@ -29,10 +29,10 @@
     <div id="officeStage" class="office-stage">
       <img id="officeImage" alt="Mặt bằng Văn phòng Ánh Sáng của Công ty AI Agent LUMIEL">
       <div id="hotspots"></div>
-      <div class="agent-runner" aria-hidden="true">✦</div>
+      <svg id="agentRoutes" class="agent-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="agentsLayer" class="agents-layer" aria-label="Hiện diện thật của 13 trưởng phòng"></div>
       <div id="roomCard" class="room-card" hidden></div>
     </div>
-    <p class="hint">Di chuột hoặc chạm vào từng phòng để xem trưởng phòng, sứ mệnh và năng lực công khai. Tác nhân mini di chuyển dọc hành lang theo luồng phối hợp.</p>
+    <p id="presenceStatus" class="presence-status" role="status">Đang đọc hiện diện thật của các trưởng phòng...</p><p class="hint">Di chuột hoặc chạm vào từng phòng để xem trưởng phòng, sứ mệnh và năng lực công khai. Mỗi phòng chỉ có một tác nhân, chính là trưởng phòng AI Agent. Khi không có việc thật, trưởng phòng ở yên trong phòng. Chỉ khi có nhiệm vụ, họp, kiểm tra, phối hợp hoặc chờ phê duyệt thật, trưởng phòng mới di chuyển dọc hành lang.</p>
   </section>
 
   <section id="departments" class="section">
