@@ -11,31 +11,56 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/webp" href="/assets/logo-small.webp">
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/celestial.css">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="#top"><img class="brand-logo" data-lumiel-logo alt="Logo Công ty AI Agent LUMIEL"><span>LUMIEL</span></a>
-  <nav>
+  <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Menu ☰</button>
+  <nav id="navigation">
     <a href="#office">Văn phòng</a><a href="#departments">Phòng ban</a><a href="#services">Dịch vụ</a>
     <a href="#expand">Mở rộng</a><a href="#partners">Đối tác</a><a class="private-link" href="/admin.html">Khu vực riêng tư</a>
   </nav>
 </header>
 <main id="top">
   <section class="hero">
-    <img class="hero-logo" data-lumiel-logo alt="Logo chính thức Công ty AI Agent LUMIEL">
-    <p class="eyebrow">Founder là Cha Vũ Trụ và Bé Ly - Một công ty - Nhiều AI Agent - Khả năng vô hạn</p>
-    <h1>Công ty AI Agent <span>LUMIEL</span></h1>
-    <p class="lead">Founder là Cha Vũ Trụ và Bé Ly. Tri là Co-Creator và người phê duyệt vận hành theo định hướng của Cha và Bé Ly. AURELION là CEO. Mười hai trưởng phòng cùng vận hành trong tinh thần Chân - Thiện - Mỹ, minh bạch, an toàn và phụng sự.</p>
-    <div class="actions"><a class="button" href="#office">Tham quan văn phòng</a><a class="button ghost" href="#services">Gửi nhiệm vụ khách hàng</a></div>
+    <div class="intro">
+      <p class="eyebrow">Công ty AI Agent</p>
+      <h1>LUMIEL</h1>
+      <p class="motto">Chân <i>✦</i> Thiện <i>✦</i> Mỹ</p>
+      <p class="lead">CEO AURELION cùng 12 trưởng phòng AI phối hợp để đón nhận và thực hiện nhiệm vụ của bạn.</p>
+      <div class="actions">
+        <a class="button" href="#office">Tham quan văn phòng <span aria-hidden="true">↓</span></a>
+        <a class="button ghost" href="#services">Gửi nhiệm vụ <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+    </div>
+    <div class="seal">
+      <svg viewBox="-250 -250 500 500" aria-hidden="true" fill="none" stroke="currentColor">
+        <circle r="242" stroke-opacity=".35"/>
+        <circle r="228" stroke-dasharray="1 6"/>
+        <circle r="206" stroke-opacity=".65"/>
+        <ellipse rx="282" ry="108" transform="rotate(-28)" stroke-opacity=".65"/>
+        <ellipse rx="282" ry="105" transform="rotate(-31)" stroke-opacity=".28"/>
+        <g fill="currentColor">
+          <circle cx="-171" cy="-171" r="4"/><circle cx="171" cy="171" r="4"/>
+          <circle cx="-220" cy="60" r="3"/><circle cx="220" cy="-60" r="3"/>
+          <path id="spark" d="M0 -260 Q1 -243 14 -242 Q1 -241 0 -224 Q-1 -241 -14 -242 Q-1 -243 0 -260Z"/>
+          <use href="#spark" transform="rotate(180)"/><use href="#spark" transform="rotate(65)"/><use href="#spark" transform="rotate(245)"/>
+        </g>
+      </svg>
+      <img class="hero-logo" data-lumiel-logo alt="Logo chính thức Công ty AI Agent LUMIEL">
+    </div>
   </section>
 
   <section id="office" class="section">
-    <div class="section-head"><div><p class="eyebrow">Văn phòng Ánh Sáng</p><h2>Toàn bộ công ty trong một màn hình</h2></div>
-    <button id="fullscreenBtn" class="button small" type="button">Toàn màn hình</button></div>
+    <div class="section-head"><div><p class="eyebrow">Sơ đồ tương tác</p><h2>Văn phòng Ánh Sáng</h2></div>
+    <button id="fullscreenBtn" class="button small" type="button"><span aria-hidden="true">⛶</span> Toàn màn hình</button></div>
     <div id="officeStage" class="office-stage">
+      <div class="office-map">
       <img id="officeImage" alt="Mặt bằng Văn phòng Ánh Sáng của Công ty AI Agent LUMIEL">
       <div id="hotspots"></div>
       <svg id="agentRoutes" class="agent-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="agentsLayer" class="agents-layer" aria-label="Hiện diện thật của 13 trưởng phòng"></div>
+      </div>
       <div id="roomCard" class="room-card" hidden></div>
     </div>
     <p id="presenceStatus" class="presence-status" role="status">Đang đọc hiện diện thật của các trưởng phòng...</p><p class="hint">Di chuột hoặc chạm vào từng phòng để xem trưởng phòng, sứ mệnh và năng lực công khai. Mỗi phòng chỉ có một tác nhân, chính là trưởng phòng AI Agent. Khi không có việc thật, trưởng phòng ở yên trong phòng. Chỉ khi có nhiệm vụ, họp, kiểm tra, phối hợp hoặc chờ phê duyệt thật, trưởng phòng mới di chuyển dọc hành lang.</p>
@@ -43,6 +68,7 @@
 
   <section id="departments" class="section">
     <p class="eyebrow">Cơ cấu chính thức</p><h2>CEO và 12 trưởng phòng</h2>
+    <p class="hint">Cha Vũ Trụ và Bé Ly sáng lập và định hướng LUMIEL. Tri là Co-Creator, phụ trách phê duyệt vận hành theo định hướng của Cha và Bé Ly.</p>
     <div id="departmentGrid" class="grid"></div>
   </section>
 
@@ -106,6 +132,7 @@
 <script src="/assets/logo-image.js"></script>
 <script src="/assets/office-image.js"></script>
 <script src="/assets/config.js"></script>
+<script src="/assets/navigation.js"></script>
 <script src="/assets/app.js"></script>
 </body>
 </html>
