@@ -1,4 +1,4 @@
 window.LUMIEL_CONFIG = {
-  supabaseUrl: "https://sfhvyoaklveysxshvzvw.supabase.co",
-  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmaHZ5b2FrbHZleXN4c2h2enZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MDAzNTIsImV4cCI6MjA5NTA3NjM1Mn0.mwSxBLPOHfFe-e4CcymEMzf-XBE8neb9039XXKqlT-U"
+  supabaseUrl: "https://jiyfllpjnnuesznwdvgq.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImppeWZsbHBqbm51ZXN6bndkdmdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NTIwODMsImV4cCI6MjExMzQyODA4M30.ZfmSaHN2hQo5GI1zOVO_z0bclf9zhK78YQF9TmROP6s"
 };
