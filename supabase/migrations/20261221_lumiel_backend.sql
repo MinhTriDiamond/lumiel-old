@@ -1,4 +1,4 @@
--- LUMIEL backend in FUN Core API Supabase project.
+-- LUMIEL backend in the dedicated LUMIEL Supabase project.
 -- Public data is explicit. Private data is default and protected by RLS.
 
 create extension if not exists pgcrypto;
