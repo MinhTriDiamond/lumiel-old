@@ -88,3 +88,15 @@
 - URL chính https://lumiel-6wf.pages.dev/ và `/admin` đều trả HTTP 200, cấu hình đang phục vụ trỏ về Supabase project riêng LUMIEL.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
 - Chỉ dùng một bản production duy nhất: code GitHub, deploy Cloudflare, backend Supabase project riêng LUMIEL.
+
+## Tác nhân mini đúng thực tế và Phòng họp giao việc - 21 tháng 12 năm 2026
+
+- Mỗi phòng chỉ có đúng một tác nhân mini, chính là trưởng phòng AI Agent. CEO AURELION ở Văn phòng điều hành 01. Phòng của Tri không có Agent giả.
+- Bỏ tác nhân chạy trang trí. Khi không có việc thật, 13 trưởng phòng ở yên trong phòng của mình.
+- Bảng `lumiel_agent_events` trong Supabase project riêng LUMIEL ghi sự kiện thật: họp, kiểm tra, giao nhiệm vụ, chờ phê duyệt, phối hợp, kiểm tra chéo, quay về; có Agent, phòng nguồn, phòng đích, nhiệm vụ liên quan, trạng thái hiện diện, thời gian bắt đầu và dự kiến kết thúc.
+- RLS bật, anon không đọc bảng gốc sự kiện, chỉ đọc view `lumiel_agent_events_public` gồm trường công khai an toàn.
+- Khu vực riêng tư `/admin` có Phòng họp giao việc của Tri: ô nhập lớn, giao toàn công ty, CEO, một hoặc nhiều phòng ban, phòng chính, phòng kiểm tra, ưu tiên, hạn, ngân sách trần, mức phê duyệt, dữ liệu được phép dùng, kết quả mong muốn.
+- Bảng `lumiel_tasks` giữ nhiệm vụ riêng tư, RLS bật, anon bị từ chối đọc. Bảng nhiệm vụ có nút Tri duyệt, yêu cầu sửa, dừng việc, hoàn thành và ghi nhật ký kiểm toán.
+- Kiểm chứng thật: sự kiện CEO AURELION kiểm tra Phòng 06 hiện công khai đúng, sau đó ghi kết quả và đóng sự kiện. Nhiệm vụ kiểm thử nội bộ đánh dấu `is_test` tạo 3 sự kiện họp tới Phòng họp chung, anon không đọc được nhiệm vụ, sau đó đóng `test_closed` và hoàn thành sự kiện, không để dữ liệu giả thành việc thật.
+- Deploy Cloudflare: https://1f6c729e.lumiel-6wf.pages.dev/ - trang chủ và `/admin` HTTP 200.
+- Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
