@@ -19,3 +19,10 @@ Workflow Pages hiện chỉ triển khai khi push lên main hoặc codex.
 4. Chỉ hostname Production hiện tại được bật backend. Preview mới là giao diện chỉ xem. Đây là giới hạn ứng dụng, không phải ranh giới quyền DB. Trước staging thật phải cấu hình hostname, URL, khóa công khai, CSP và redirect Auth riêng. Các bản Preview cũ chưa được thay đổi. Không dùng dữ liệu thật để thử.
 5. Review độc lập với Angel Muse và Angel GPT. Duyệt riêng quy tắc nhánh, môi trường GitHub, quyền token, pipeline kiểm thử bắt buộc và phê duyệt Production. Chưa thay quyền hoặc secrets. Cần kiểm tra CSP và cache thực tế trên Cloudflare trước phát hành.
 6. Khi được duyệt, thử quy trình phát hành đồng bộ backend và frontend trên staging trước. Dừng nếu sai quyền, thiếu audit, lỗi đăng nhập hoặc mất chức năng. Giữ bản xuất schema, grants, policies và mã tương thích ngay trước thay đổi. Diễn tập hoàn tác đồng bộ trên staging, bảo toàn dữ liệu phát sinh. Không tự hạ mức bảo mật khi rollback. Nếu cần phục hồi dữ liệu thật, yêu cầu phê duyệt riêng.
+
+## Phase 00A · Chuẩn bị staging
+
+- Chỉ dành cho dự án Supabase mới. Xác nhận tổ chức, chi phí và mã dự án, so sánh với Production trước khi chạy migration. Chưa tự động triển khai.
+- `node scripts/staging-schema.mjs` xuất SQL theo thứ tự phụ thuộc, trong một giao dịch. Không sao chép Auth hoặc dữ liệu vận hành. Bỏ seed admin, giữ danh mục phòng ban và Agent. Kiểm tra trước khi dùng. Script từ chối khi có bảng hoặc view trong public hoặc có người dùng Auth.
+- `node scripts/staging-site.mjs` tạo thư mục mới dist/staging với STAGING_REF, STAGING_KEY (chỉ publishable) và STAGING_ORIGIN=https://staging.lumiel-6wf.pages.dev. Đây là alias dự kiến, chưa có deployment. Đối chiếu khóa với đúng dự án, kiểm tra CSP và không dùng workflow Production để xuất bản.
+- Chỉ thử bằng tài khoản mẫu được duyệt. Kiểm tra đăng nhập, MFA, quyền đọc, sự kiện, nhật ký, giới hạn gửi và xóa dữ liệu mẫu theo kế hoạch đã duyệt. Không dùng tài khoản thật hoặc bản sao dữ liệu khách hàng.

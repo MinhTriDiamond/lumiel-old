@@ -1,10 +1,9 @@
 // In-memory only. Synthetic auth claims stand in for Supabase Auth.
 import {PGlite} from '@electric-sql/pglite';
 import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
-import {readFileSync} from 'node:fs';
+import {stagingSchema} from '../scripts/staging-schema.mjs';
 import assert from 'node:assert/strict';
 const db=new PGlite({extensions:{pgcrypto}});
-const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const scalar=async sql=>Object.values((await db.query(sql)).rows[0])[0];
 const admin='00000000-0000-4000-8000-000000000001';
 await db.exec(`
@@ -13,17 +12,18 @@ await db.exec(`
   create role service_role bypassrls;
   create schema auth;
   create table auth.users(id uuid primary key);
-  insert into auth.users values ('${admin}');
   create function auth.jwt() returns jsonb language sql as
     $$select current_setting('request.jwt.claims',true)::jsonb$$;
   create function auth.uid() returns uuid language sql as
     $$select (auth.jwt()->>'sub')::uuid$$;
   alter default privileges in schema public grant all on tables to anon,authenticated;
 `);
-for(const name of ['backend','founder_structure','agent_events','tasks']){
-  await db.exec(source('supabase/migrations/20261221_lumiel_'+name+'.sql').replace(/[\w.]+@[\w.]+/g,'admin@example.invalid'));
-}
-await db.exec(source('database/review/phase00.sql'));
+const schema=stagingSchema();
+await db.exec('begin;'+schema+'commit;');
+assert.equal(await scalar('select count(*) from lumiel_admin_users'),0);
+await assert.rejects(db.exec(schema),/Staging must be empty/);
+await db.exec(`insert into auth.users values ('${admin}');
+  insert into lumiel_admin_users(email,role) values ('admin@example.invalid','admin');`);
 await db.exec(`update lumiel_admin_users set user_id='${admin}' where role='admin'; set role anon;`);
 assert.equal(await scalar('select count(*) from lumiel_agents'),13);
 assert.equal(await scalar('select count(*) from lumiel_agent_events_public'),0);
