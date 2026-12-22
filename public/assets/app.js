@@ -265,13 +265,17 @@ function pointOnPath(path,progress){
   return path[path.length-1];
 }
 const presenceLabels={in_room:"đang ở phòng",working:"đang làm việc",waiting_approval:"đang chờ Tri phê duyệt",meeting:"đang họp",inspecting:"đang kiểm tra",collaborating:"đang phối hợp",moving:"đang di chuyển",returning:"đang quay về"};
+let presenceVersion=0;
 async function refreshPresence(){
+  const version=++presenceVersion;
   try{
     const cfg=window.LUMIEL_CONFIG;
     const now=new Date().toISOString();
     const url=`${cfg.supabaseUrl}/rest/v1/lumiel_agent_events_public?select=*&status=in.(scheduled,moving,active,waiting_approval,returning)&starts_at=lte.${encodeURIComponent(now)}&or=(ends_at.is.null,ends_at.gt.${encodeURIComponent(now)})&order=starts_at.desc`;
     const res=await fetch(url,{headers:{apikey:cfg.supabaseAnonKey}});
-    const events=res.ok?await res.json():[];
+    if(!res.ok)throw Error();
+    const events=await res.json();
+    if(version!==presenceVersion)return;
     const byAgent={};
     events.forEach((e,i)=>{if(!byAgent[e.agent_name])byAgent[e.agent_name]={event:e,index:i};});
     agentRoutes.innerHTML="";
@@ -309,12 +313,14 @@ async function refreshPresence(){
       ? `Đang có việc thật: ${activeTitles.join(" - ")}. Trưởng phòng chỉ di chuyển theo sự kiện này, xong sẽ quay về phòng.`
       : "Hiện không có sự kiện công khai đang diễn ra. Mười ba trưởng phòng đang ở yên trong phòng của mình, không di chuyển trang trí.";
   }catch(err){
-    presenceStatus.textContent="Chưa đọc được hiện diện thật lúc này. Các trưởng phòng vẫn ở yên trong phòng của mình.";
+    if(version===presenceVersion)presenceStatus.textContent="Chưa thể đồng bộ. Vị trí hiển thị có thể đã cũ.";
   }
 }
 if(window.LUMIEL_CONFIG){
   refreshPresence();
-  setInterval(refreshPresence,5000);
+  // Timed movements and scheduled arrivals also change without a database write.
+  watchLumiel("office",window.LUMIEL_CONFIG.supabaseAnonKey,refreshPresence,()=>{});
+  setInterval(()=>{if(!document.hidden)refreshPresence();},5000);
 }else{
   presenceStatus.textContent="Bản xem trước không kết nối dữ liệu hoạt động thực tế.";
 }

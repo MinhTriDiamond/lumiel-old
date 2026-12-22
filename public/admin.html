@@ -55,7 +55,7 @@
         <button data-view="people">Đội ngũ</button><button data-view="history">Nhật ký</button>
         <button data-view="events">Sự kiện</button><button data-view="privateData">Dữ liệu riêng</button>
       </div>
-      <div class="bar"><span id="boardStatus" role="status"></span><button class="button small ghost" id="refresh">Làm mới</button></div>
+      <div class="bar"><small id="syncState"></small><span id="boardStatus" role="status"></span><button class="button small ghost" id="refresh">Làm mới</button></div>
       <section id="work" data-pane>
       <div id="metrics"></div>
       <div class="bar"><h3 id="workTitle">Nhiệm vụ</h3><button class="button small" id="newTask">＋ Giao việc</button></div>
@@ -132,7 +132,9 @@
 </main>
 <script src="/assets/logo-image.js"></script>
 <script src="/assets/config.js"></script>
-<script src="/assets/admin.js?v=phase01"></script>
-<script src="/assets/dashboard.js"></script>
+<script src="/assets/realtime-client.js"></script>
+<script src="/assets/sync.js"></script>
+<script src="/assets/admin.js?v=phase02"></script>
+<script src="/assets/dashboard.js?v=phase02"></script>
 </body>
 </html>

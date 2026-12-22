@@ -2,6 +2,7 @@ if(location.hash.includes("access_token=")) history.replaceState(null,"",locatio
 document.querySelectorAll("[data-lumiel-logo]").forEach(img=>{img.src=window.LUMIEL_LOGO_IMAGE;});
 const cfg=window.LUMIEL_CONFIG;
 let session=null;
+let stopAdminSync;
 let expiryTimer;
 const $=id=>document.getElementById(id);
 function headers(extra={}){return {apikey:cfg.supabaseAnonKey,"Content-Type":"application/json",...(session?{Authorization:`Bearer ${session.access_token}`}:{}),...extra};}
@@ -31,10 +32,10 @@ async function loadTable(table,el,fields,render){
   el.replaceChildren(...data.map(render));
   if(!data.length) el.textContent="Chưa có dữ liệu.";
 }
-async function loadAdmin(){
+async function loadAdmin(background=false){
   $("adminPanel").hidden=false;
   await Promise.allSettled([
-    loadAssignTasks(),
+    loadAssignTasks(background===true),
     loadTable("lumiel_customer_leads",$("leadsList"),"name,lead_type,service,goal",r=>row(r.name,r.lead_type,r.service,r.goal)),
     loadTable("lumiel_customer_tasks",$("tasksList"),"customer_name,status,service",r=>row(r.customer_name,r.status,r.service)),
     loadTable("lumiel_approvals",$("approvalsList"),"title,status,detail",r=>row(r.title,r.status,r.detail)),
@@ -63,6 +64,8 @@ async function signOut(){
   const options={method:"POST",headers:headers()};
   clearTimeout(expiryTimer);
   const previous=session;
+  stopAdminSync?.();
+  stopAdminSync=null;
   session=null;
   $("adminPanel").hidden=true;
   document.querySelectorAll("#adminPanel .list").forEach(el=>el.replaceChildren());
@@ -164,6 +167,14 @@ login.addEventListener("submit",async e=>{
     if(!(Number(session.expires_in)>0))throw new Error("Expired");
     expiryTimer=setTimeout(()=>resetLogin("Phiên đăng nhập đã hết hạn."),Math.min(session.expires_in,1800)*1000);
     login.hidden=true;
+    stopAdminSync=watchLumiel("admin",session.access_token,()=>{
+      if(!session)return;
+      if($("assignTasksList").querySelector("details[open]")||view==="create"){
+        $("boardStatus").textContent="Tự cập nhật tạm dừng khi mở việc. Chọn Làm mới sau khi lưu.";
+        return;
+      }
+      loadAdmin(true);
+    },live=>{$("syncState").textContent=live?"● Trực tiếp":"Đồng bộ định kỳ";});
     await loadAdmin();
   }catch{
     if(mode==="mfa"&&session){
