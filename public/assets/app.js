@@ -207,6 +207,54 @@ async function submitLead(type,form){
     status.textContent="Chưa gửi được. Vui lòng thử lại sau hoặc liên hệ trực tiếp với Tri.";
   }
 }
+
+async function submitCustomerRequest(form){
+  const status=form.querySelector(".form-status");
+  const data=Object.fromEntries(new FormData(form).entries());
+  if(data.website){status.textContent="Đã ghi nhận.";return;}
+  const payload={
+    p_customer_name:String(data.customer_name||"").trim(),
+    p_contact_type:String(data.contact_type||"email"),
+    p_contact_value:String(data.contact_value||"").trim(),
+    p_need_type:String(data.need_type||"other"),
+    p_content:String(data.content||"").trim(),
+    p_preferred_language:String(data.preferred_language||"vi"),
+    p_consent_to_contact:data.consent_to_contact==="on",
+    p_website:""
+  };
+  status.textContent="Đang gửi an toàn...";
+  try{
+    const cfg=window.LUMIEL_CONFIG;
+    const res=await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/submit_lumiel_customer_request`,{
+      method:"POST",
+      headers:{apikey:cfg.supabaseAnonKey,"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const result=await res.json().catch(()=>null);
+    if(!res.ok) throw new Error(result?.message||"request_failed");
+    const code=Array.isArray(result)?result[0]?.request_code:result?.request_code;
+    form.reset();
+    status.textContent=code
+      ? `Cảm ơn bạn. LUMIEL đã ghi nhận yêu cầu ${code}. Chúng tôi sẽ phản hồi sau khi xem xét và phê duyệt nội bộ.`
+      : "Cảm ơn bạn. LUMIEL đã ghi nhận yêu cầu và sẽ phản hồi sau khi xem xét nội bộ.";
+  }catch(err){
+    console.error(err);
+    status.textContent=String(err.message||"").includes("limit")
+      ? "Bạn đã gửi nhiều yêu cầu trong thời gian ngắn. Vui lòng chờ một lúc rồi thử lại."
+      : "Chưa gửi được. Vui lòng kiểm tra thông tin và thử lại sau.";
+  }
+}
+document.querySelectorAll("[data-customer-request-form]").forEach(form=>{
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    if(window.LUMIEL_CONFIG) submitCustomerRequest(form);
+  });
+  if(!window.LUMIEL_CONFIG){
+    for(const field of form.elements) field.disabled=true;
+    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đang tắt.";
+  }
+});
+
 document.querySelectorAll("[data-lead-form]").forEach(form=>{
   form.addEventListener("submit",e=>{
     e.preventDefault();
