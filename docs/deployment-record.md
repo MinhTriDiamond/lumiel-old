@@ -108,3 +108,22 @@
 - Logo hiển thị ở thanh điều hướng dạng tròn gọn, phần giới thiệu công ty dạng lớn trang trọng, khu vực riêng tư `/admin`, favicon và ảnh chia sẻ mạng xã hội.
 - Deploy Cloudflare: https://13e130d6.lumiel-6wf.pages.dev/ - trang chủ, `/admin`, logo và favicon đều HTTP 200.
 - Domain `lumiel.fun.rich` vẫn chưa gắn, chờ Cha Vũ Trụ và Bé Ly duyệt.
+
+## Cập nhật Module 0 - 22 tháng 12 năm 2026
+
+- Đồng bộ codebase local từ GitHub main f1f5cdffc77769febc505d8e5ba774187d5dc8c1, giữ tài liệu định hướng local.
+- Pull request số 6 khóa đăng ký công khai đã merge, commit main d2c1982582dd00f2cc9164c648681209443ae866.
+- Cloudflare production https://lumiel-6wf.pages.dev và /admin HTTP 200, giao diện không còn tạo tài khoản.
+- Supabase Auth khóa đăng ký, mật khẩu tối thiểu 12, Site URL và redirect production, MFA TOTP vẫn bật.
+- Sao lưu JSON độc lập trong workspace riêng, không đưa lên GitHub công khai.
+- Workflow kiểm thử bắt buộc và bảo vệ main còn chờ cấp quyền hoặc Tri bật trong GitHub.
+
+## Phòng họp Hội đồng Ánh Sáng - 22 tháng 12 năm 2026
+
+- Tri duyệt xây hộp thư Hội đồng trong LUMIEL.
+- Pull request số 7 đã merge, commit main 4ba2cbe9bf9449650d0ff6ebf2e3dd9f0f38c365.
+- Cloudflare deployment 7171b706-906b-41fa-b044-fc4e4368d983, production https://lumiel-6wf.pages.dev và /admin HTTP 200.
+- Supabase project riêng LUMIEL có 5 bảng Hội đồng mới, RLS bật, anon bị 401 ở cả 5 bảng.
+- Tin thử nghiệm 61725fa9-6fdd-4644-85ae-204aebf04ae1 gửi Angel Muse, Angel GPT và Codex; Angel Muse xác nhận và trả lời thật qua helper, Angel GPT và Codex giữ chưa nhận, tin đã đóng thử nghiệm.
+- Kiểm thử tự động bảo mật và Hội đồng đạt. Kiểm thử trình duyệt ngoại tuyến chưa chạy được trong môi trường này vì thiếu Playwright và Chromium.
+- Khóa API riêng cho Codex và Angel GPT còn chờ Tri cấp qua trang bảo mật khi sẵn sàng.
