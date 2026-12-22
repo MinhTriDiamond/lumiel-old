@@ -62,10 +62,12 @@ with sync_playwright() as p:
         page.set_viewport_size({"width":w,"height":900})
         page.goto(preview)
         assert page.locator(".mini-agent").count()==13
-        assert page.locator("[data-lead-form] button:disabled").count()==3
+        assert page.locator("[data-lead-form] button:disabled").count()==2
+        assert page.locator("[data-customer-request-form] button:disabled").count()==1
+        assert not page.evaluate("Boolean(window.LUMIEL_CONFIG)")
         assert page.evaluate("document.documentElement.scrollWidth") == w
     page.goto(preview+"/admin.html")
-    assert page.locator("#email").is_disabled() and not requests
+    assert page.locator("#email").is_disabled() and not requests and not sockets
     page.goto(production+"/admin.html")
     for width in (390,1440):
         page.set_viewport_size({"width":width,"height":900})
@@ -78,13 +80,8 @@ with sync_playwright() as p:
         page.evaluate("window.dispatchEvent(new Event('blur'))")
         assert page.get_attribute("#password","type")=="password"
     assert not requests
-    page.click("#switchMode")
-    page.click("#togglePassword")
-    assert page.get_attribute("#password","type")=="text"
-    page.fill("#email","fixture@example.invalid")
-    page.fill("#password","fixture-example")
-    page.click("#continue")
-    page.wait_for_selector("#authStatus:has-text('kiểm tra email')")
+    assert page.is_hidden("#switchMode")
+    assert page.is_hidden("#councilForm")
     for admin in (False,True):
         page.fill("#email","fixture@example.invalid")
         page.fill("#password","fixture")
@@ -109,6 +106,10 @@ with sync_playwright() as p:
         with page.expect_request("**/lumiel_tasks?*"):
             sockets[0].send(json.dumps({"topic":"realtime:lumiel-admin","event":"postgres_changes","payload":payload}))
         page.wait_for_timeout(400)
+        page.click('[data-view="council"]')
+        assert page.is_visible("#councilForm")
+        assert page.locator('[name="councilRecipient"]:checked').count()==3
+        page.click('[data-view="work"]')
         page.on("dialog",lambda dialog:dialog.accept())
         for width in (1440,390):
             page.set_viewport_size({"width":width,"height":900})
