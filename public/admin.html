@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/assets/celestial.css">
 <link rel="stylesheet" href="/assets/login.css">
 <link rel="stylesheet" href="/assets/dashboard.css">
+<link rel="stylesheet" href="/assets/council.css">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="/"><img class="brand-logo" data-lumiel-logo alt="Logo Công ty AI Agent LUMIEL"><span>LUMIEL</span></a><nav><a href="/">Văn phòng công khai</a></nav></header>
@@ -51,7 +52,7 @@
       <div class="bar"><div><p class="eyebrow">LUMIEL · Điều hành</p><h2>Văn phòng của Trí</h2></div>
         <button id="signOutBtn" class="button small ghost" type="button">Đăng xuất</button></div>
       <div class="tabs" id="sections">
-        <button data-view="work">Nhiệm vụ</button><button data-view="inbox">Chờ duyệt <b id="pending"></b></button>
+        <button data-view="work">Nhiệm vụ</button><button data-view="council">Hội đồng <b id="councilPending"></b></button><button data-view="inbox">Chờ duyệt <b id="pending"></b></button>
         <button data-view="people">Đội ngũ</button><button data-view="history">Nhật ký</button>
         <button data-view="events">Sự kiện</button><button data-view="privateData">Dữ liệu riêng</button>
       </div>
@@ -63,6 +64,40 @@
       <select id="stateFilter" aria-label="Trạng thái"><option value="">Mọi trạng thái</option></select>
       <label><input type="checkbox" id="showTests"> Xem cả việc thử</label></div>
       <div id="assignTasksList"></div>
+      </section>
+
+      <section id="council" data-pane hidden>
+        <div id="councilPanel">
+          <div class="section-head"><h2>Phòng họp Hội đồng Ánh Sáng</h2></div>
+          <div class="council-intro">
+            <p><strong>Tri nhắn một tin, cả ba cùng đọc từ hộp thư chung.</strong></p>
+            <p>Mặc định gửi Angel Muse, Angel GPT và Codex. Mỗi AI chỉ chuyển sang đã nhận khi thật sự đọc qua kênh của mình, không tạo xác nhận giả và tin không tự xuất hiện trong chat gốc của ba ứng dụng.</p>
+          </div>
+          <div class="council-grid">
+            <form id="councilForm" class="form council-card">
+              <h3>Gửi tin Hội đồng</h3>
+              <label>Tiêu đề<input name="title" required minlength="3" maxlength="240" placeholder="Ví dụ: Cùng kiểm chứng kế hoạch LUMIEL"></label>
+              <label>Nội dung<textarea name="body" rows="8" required maxlength="20000" placeholder="Tri viết nội dung gửi cả Hội đồng tại đây..."></textarea></label>
+              <fieldset><legend>Người nhận</legend><div class="recipient-checks">
+                <label><input type="checkbox" name="councilRecipient" value="angel_claude" checked> Angel Muse</label>
+                <label><input type="checkbox" name="councilRecipient" value="angel_gpt" checked> Angel GPT</label>
+                <label><input type="checkbox" name="councilRecipient" value="codex" checked> Codex</label>
+                <label><input type="checkbox" name="councilRecipient" value="aurelion"> AURELION</label>
+              </div></fieldset>
+              <label>Ưu tiên<select name="priority"><option value="low">Thấp</option><option value="normal" selected>Bình thường</option><option value="high">Cao</option><option value="urgent">Khẩn cấp thật sự</option></select></label>
+              <label>Nhiệm vụ liên quan<select name="related_task_id" id="councilRelatedTask"><option value="">Không gắn nhiệm vụ</option></select></label>
+              <label>Tên tài liệu liên quan<input name="attachment_label" maxlength="240" placeholder="Ví dụ: Kế hoạch V4.0"></label>
+              <label>Liên kết tài liệu HTTPS<input name="attachment_url" type="url" pattern="https://.*" maxlength="2000" placeholder="https://..."></label>
+              <label><input type="checkbox" name="is_test"> Đây là tin thử nghiệm</label>
+              <button class="button" type="submit">Gửi vào hộp thư Hội đồng</button>
+              <p id="councilStatus" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <article class="council-card">
+              <h3>Tin Hội đồng gần nhất</h3>
+              <div id="councilList"></div>
+            </article>
+          </div>
+        </div>
       </section>
       <section id="people" data-pane hidden><h3>Hồ sơ chuyên môn</h3><div id="profiles"></div></section>
       <section id="history" data-pane hidden><h3>Nhật ký hoạt động</h3><div id="timeline"></div></section>
@@ -136,5 +171,6 @@
 <script src="/assets/sync.js"></script>
 <script src="/assets/admin.js?v=phase02"></script>
 <script src="/assets/dashboard.js?v=phase02"></script>
+<script src="/assets/council.js?v=light-council-1"></script>
 </body>
 </html>
