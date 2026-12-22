@@ -88,16 +88,18 @@
       <p>Nghiên cứu thương hiệu, lịch nội dung, soạn bài, thiết kế ảnh, đăng bài theo phê duyệt, chăm sóc bình luận và tin nhắn theo quy trình, báo cáo hiệu quả, đề xuất cải tiến.</p></div>
       <p class="note">Đăng bài, nhắn tin, báo giá và cam kết hợp đồng luôn cần con người phê duyệt trước.</p>
     </div>
-    <form class="form" data-lead-form="customer">
-      <h3>Gửi nhu cầu khách hàng</h3>
-      <label>Tên khách hàng hoặc công ty<input name="name" required maxlength="160"></label>
-      <label>Người liên hệ<input name="contact_name" maxlength="160"></label>
-      <label>Email liên hệ<input name="contact_email" type="email" required maxlength="200"></label>
-      <label>Dịch vụ cần làm<select name="service"><option>Chăm sóc Facebook</option><option>Nội dung và truyền thông</option><option>Infographic</option><option>Thuyết trình</option><option>AI Agent</option><option>Vận hành platform</option><option>Khác</option></select></label>
-      <label>Mục tiêu<textarea name="goal" required maxlength="2000" rows="4"></textarea></label>
-      <label>Ngân sách dự kiến<input name="budget_text" maxlength="120" placeholder="Ví dụ: trao đổi sau"></label>
+    <form class="form" data-customer-request-form>
+      <h3>Gửi yêu cầu tới LUMIEL</h3>
+      <p class="note">Yêu cầu được ghi nhận riêng tư. LUMIEL phản hồi sau khi xem xét và phê duyệt nội bộ. Không gửi mật khẩu, khóa ví, thông tin thẻ hoặc giấy tờ tùy thân.</p>
+      <label>Họ tên hoặc tên công ty<input name="customer_name" required minlength="2" maxlength="160" autocomplete="name"></label>
+      <label>Cách liên lạc<select name="contact_type" required><option value="email">Email</option><option value="phone">Điện thoại</option><option value="telegram">Telegram</option></select></label>
+      <label>Thông tin liên lạc<input name="contact_value" required minlength="3" maxlength="200" autocomplete="email" placeholder="Email, số điện thoại hoặc Telegram"></label>
+      <label>Loại nhu cầu<select name="need_type" required><option value="facebook_care">Chăm sóc Facebook</option><option value="content_media">Nội dung và truyền thông</option><option value="infographic">Infographic</option><option value="presentation">Thuyết trình</option><option value="ai_agent">AI Agent</option><option value="platform_operations">Vận hành platform</option><option value="member_care">Chăm sóc thành viên</option><option value="other">Khác</option></select></label>
+      <label>Nội dung cần hỗ trợ<textarea name="content" required minlength="5" maxlength="3000" rows="5"></textarea></label>
+      <label>Ngôn ngữ nhận phản hồi<select name="preferred_language"><option value="vi">Tiếng Việt</option><option value="en">English - Tiếng Anh</option></select></label>
+      <label><input type="checkbox" name="consent_to_contact" required> Tôi đồng ý để LUMIEL liên lạc lại về yêu cầu này.</label>
       <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="button" type="submit">Gửi nhu cầu</button><p class="form-status" role="status"></p>
+      <button class="button" type="submit">Gửi yêu cầu</button><p class="form-status" role="status" aria-live="polite"></p>
     </form>
   </section>
 
