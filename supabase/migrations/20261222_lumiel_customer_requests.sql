@@ -153,15 +153,15 @@ begin
   perform pg_advisory_xact_lock(hashtext('lumiel_customer_request:global'));
 
   select count(*) into v_recent_contact
-  from public.lumiel_customer_requests
-  where contact_hash = v_hash and created_at >= now() - interval '1 hour';
+  from public.lumiel_customer_requests r
+  where r.contact_hash = v_hash and r.created_at >= now() - interval '1 hour';
   if v_recent_contact >= 3 then
     raise exception 'Customer request limit reached' using errcode='PT429';
   end if;
 
   select count(*) into v_recent_global
-  from public.lumiel_customer_requests
-  where created_at >= now() - interval '1 hour';
+  from public.lumiel_customer_requests r
+  where r.created_at >= now() - interval '1 hour';
   if v_recent_global >= 30 then
     raise exception 'Customer request global limit reached' using errcode='PT429';
   end if;

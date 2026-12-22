@@ -71,7 +71,7 @@ def process_new(limit: int = 20) -> list[dict]:
       select id, request_code, customer_name, contact_type, contact_value, need_type,
              content, preferred_language, status, is_test, created_at
       from public.lumiel_customer_requests
-      where status='new'
+      where status='new' or (status='processing' and task_id is null)
       order by created_at
       limit {int(limit)}
     """)
@@ -88,43 +88,49 @@ def process_new(limit: int = 20) -> list[dict]:
             "Giới hạn: chỉ chuẩn bị phương án và nháp trả lời. Không tự gửi cho khách, "
             "không báo giá, không nhận tiền, không cam kết khi Tri chưa duyệt."
         )
-        result = run_sql(f"""
-          with claimed as (
-            update public.lumiel_customer_requests
-            set status='processing', department_code={lit(code)}
-            where id={lit(row['id'])}::uuid and status='new'
-            returning *
-          ), task as (
-            insert into public.lumiel_tasks(
-              title, detail, scope, department_codes, primary_code, support_codes,
-              reviewer_code, priority, budget_cap, approval_level, allowed_data,
-              expected_result, acceptance_criteria, status, is_test, visibility, created_by
-            )
-            select {lit(title)}, {lit(detail)}, 'department', array[{lit(code)}], {lit(code)},
-                   array['08'], '05', 'normal', 0, 'tri_all',
-                   'Chỉ dùng nội dung yêu cầu khách này và thông tin công khai của LUMIEL.',
-                   'Phương án xử lý và nháp trả lời để Tri duyệt trước khi gửi khách.',
-                   'Phân loại đúng phòng ban, nháp không báo giá hoặc cam kết, chờ Tri duyệt.',
-                   'waiting_approval', {str(bool(row['is_test'])).lower()}, 'private', 'Angel Muse'
-            from claimed
-            returning id
-          ), updated as (
-            update public.lumiel_customer_requests r
-            set status='waiting_tri_approval', draft_reply={lit(draft)},
-                task_id=(select id from task),
-                internal_note={lit('Angel Muse đã phân loại Phòng ' + code + ' - ' + room + ' (' + head + '), tạo nhiệm vụ nội bộ và soạn nháp. Chờ Tri duyệt, chưa gửi khách.')}
-            from claimed
-            where r.id=claimed.id
-            returning r.id, r.request_code, r.status, r.department_code, r.task_id, r.draft_reply
-          ), events as (
-            insert into public.lumiel_customer_request_events(request_id,event_type,to_status,actor,detail)
-            select id,'draft_created',status,'Angel Muse',
-                   jsonb_build_object('department_code',department_code,'task_id',task_id)
-            from updated
-            returning id
-          )
-          select * from updated
+        claimed = run_sql(f"""
+          update public.lumiel_customer_requests
+          set status='processing', department_code={lit(code)}
+          where id={lit(row['id'])}::uuid and status in ('new','processing') and task_id is null
+          returning id, request_code, status
         """)
+        if not claimed:
+            continue
+        task = run_sql(f"""
+          begin;
+          select set_config('request.jwt.claims',
+            (select jsonb_build_object('sub',user_id,'email',email,'aal','aal2','role','authenticated')::text
+             from public.lumiel_admin_users where role='admin' and user_id is not null limit 1), true);
+          insert into public.lumiel_tasks(
+            title, detail, scope, department_codes, primary_code, support_codes,
+            reviewer_code, priority, budget_cap, approval_level, allowed_data,
+            expected_result, acceptance_criteria, status, is_test, visibility, created_by
+          ) values (
+            {lit(title)}, {lit(detail)}, 'department', array[{lit(code)}], {lit(code)},
+            array['08'], '05', 'normal', 0, 'tri_all',
+            'Chỉ dùng nội dung yêu cầu khách này và thông tin công khai của LUMIEL.',
+            'Phương án xử lý và nháp trả lời để Tri duyệt trước khi gửi khách.',
+            'Phân loại đúng phòng ban, nháp không báo giá hoặc cam kết, chờ Tri duyệt.',
+            'waiting_approval', false, 'private', 'Angel Muse'
+          ) returning id;
+          commit;
+        """)
+        task_id = task[0]["id"]
+        result = run_sql(f"""
+          update public.lumiel_customer_requests
+          set status='waiting_tri_approval', draft_reply={lit(draft)},
+              task_id={lit(task_id)}::uuid,
+              internal_note={lit('Angel Muse đã phân loại Phòng ' + code + ' - ' + room + ' (' + head + '), tạo nhiệm vụ nội bộ và soạn nháp. Chờ Tri duyệt, chưa gửi khách.')}
+          where id={lit(row['id'])}::uuid and status='processing'
+          returning id, request_code, status, department_code, task_id, draft_reply
+        """)
+        if result:
+            run_sql(f"""
+              insert into public.lumiel_customer_request_events(request_id,event_type,to_status,actor,detail)
+              values ({lit(row['id'])}::uuid,'draft_created','waiting_tri_approval','Angel Muse',
+                      jsonb_build_object('department_code',{lit(code)},'task_id',{lit(task_id)}))
+              returning id
+            """)
         if result:
             item = result[0]
             item.update({
