@@ -110,7 +110,7 @@ function renderTasks(){
   $("assignTasksList").replaceChildren(...items.map(taskCard));
   if(!items.length)$("assignTasksList").textContent=view==="inbox"?"Không có hồ sơ chờ duyệt.":"Không có nhiệm vụ phù hợp.";
 }
-async function loadAssignTasks(){
+async function loadAssignTasks(background){
   const current=++generation;
   const get=async(path)=>{
     const data=[];
@@ -130,6 +130,10 @@ async function loadAssignTasks(){
       get("departments?select=id,code,name,mission,capabilities&order=code"),
       get("audit_logs?select=action,entity_type,entity_id,detail,created_at,actor_id&order=created_at.desc,id")]);
     if(current!==generation)return;
+    if(background&&(view==="create"||document.querySelector("#assignTasksList details[open]"))){
+      $("boardStatus").textContent="Đang nhập nội dung. Làm mới sau khi lưu.";
+      return;
+    }
     tasks=list;
     optionsFor(fields.parent_id,tasks.filter(openTask));
     dependencies();
@@ -137,8 +141,11 @@ async function loadAssignTasks(){
     $("profiles").replaceChildren(...agents.map(a=>{
       const d=depts.find(x=>x.id===a.department_id);
       const card=tag("article","","panel");
+      const owned=tasks.filter(t=>openTask(t)&&t.primary_code===d?.code);
+      const working=owned.filter(t=>t.status==="working").length;
+      const waiting=owned.filter(t=>t.status==="waiting_approval").length;
       card.append(tag("small",d?.name),tag("h3",a.avatar_symbol+" "+a.name),tag("strong",a.title),tag("p",a.personality),
-        tag("p",d?.mission),tag("small",d?.capabilities?.join(" · ")),tag("p",tasks.filter(t=>openTask(t)&&t.primary_code===d?.code).length+" việc đang phụ trách"));
+        tag("p",d?.mission),tag("small",d?.capabilities?.join(" · ")),tag("p",owned.length+" việc đang mở · "+working+" đang làm · "+waiting+" chờ duyệt"));
       return card;
     }));
     $("timeline").replaceChildren(...logs.filter(l=>!(l.action==="UPDATE"&&l.entity_type==="lumiel_tasks"&&l.detail?.status)).map(l=>{

@@ -19,11 +19,13 @@ await db.exec(`
     $$select (auth.jwt()->>'sub')::uuid$$;
   alter default privileges in schema public grant all on tables to anon,authenticated;
 `);
+await db.exec("create publication supabase_realtime");
 const schema=stagingSchema()+readFileSync(new URL('../database/review/phase01.sql',import.meta.url),'utf8');
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const productionUpgrade=read('database/review/phase00.sql').split('begin;')[1].split('commit;')[0];
+const realtime=read("database/review/phase02.sql");
 assert.ok(schema.includes(productionUpgrade));
-await db.exec('begin;'+schema.replace(productionUpgrade,()=>read('database/review/production-snapshot.sql')+productionUpgrade)+'commit;');
+await db.exec('begin;'+schema.replace(productionUpgrade,()=>read('database/review/production-snapshot.sql')+productionUpgrade)+realtime+'commit;');
 assert.equal(await scalar("select count(*) from lumiel_pre_phase00.lumiel_agents"),13);
 assert.equal(await scalar("select has_schema_privilege('anon','lumiel_pre_phase00','usage')"),false);
 assert.equal(await scalar('select count(*) from lumiel_admin_users'),0);
@@ -49,7 +51,13 @@ const assign=(title,parent='null',dep='null')=>`insert into lumiel_tasks(title,p
  values ('${title}','01','05','report','verified',${parent},${dep})`;
 const idOf=name=>`(select id from lumiel_tasks where title='${name}')`;
 const move=(name,n,state,note='')=>db.exec(`select lumiel_transition(${idOf(name)},${n},'${state}','${note}')`);
+const signals=()=>scalar('select count(*) from lumiel_outbox');
+const before=await signals();
+await db.exec("begin;"+assign('Rollback')+";rollback;");
+assert.equal(await signals(),before);
 await db.exec(assign('Demo'));
+assert.ok(await signals()>before);
+await denied("insert into lumiel_outbox(topic) values ('office')");
 assert.equal(await scalar(`select count(*) from lumiel_audit_logs where actor_id='${admin}' and entity_type='lumiel_tasks'`),1);
 await denied("update lumiel_tasks set status='completed'");
 await db.exec(assign('Child',idOf('Demo')));
@@ -77,6 +85,9 @@ await db.exec(`insert into lumiel_agent_events(event_type,agent_name,department_
   values ('meeting','Demo','01','01','02','Show','Private detail','public'),
          ('meeting','Demo','01','01','02','Hide','Private detail','private')`);
 await db.exec('reset role; set role anon');
+assert.equal(await signals(),1);
+assert.equal(await scalar("select topic from lumiel_outbox"),'office');
+await denied('delete from lumiel_outbox');
 const events=(await db.query('select * from lumiel_agent_events_public')).rows;
 assert.equal(events.length,1);
 assert.equal(events[0].title_public,'Show');

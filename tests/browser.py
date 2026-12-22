@@ -1,6 +1,6 @@
 """Offline browser test. Intercept every request and serve only fixtures."""
 from pathlib import Path
-import mimetypes
+import mimetypes, json
 from urllib.parse import urlsplit
 from shutil import which
 from playwright.sync_api import sync_playwright
@@ -44,6 +44,18 @@ with sync_playwright() as p:
     page=browser.new_page(service_workers="block")
     page.set_default_timeout(4000)
     page.route("**/*",handle)
+    sockets=[]
+    def listen(ws):
+        def receive(frame):
+            msg=json.loads(frame)
+            if msg["event"]!="phx_join":return
+            changes=msg["payload"]["config"]["postgres_changes"]
+            assert changes[0]["table"]=="lumiel_outbox"
+            sockets.append(ws)
+            payload={"status":"ok","response":{"postgres_changes":[dict(changes[0],id=1)]}}
+            ws.send(json.dumps(dict(msg,event="phx_reply",payload=payload)))
+        ws.on_message(receive)
+    page.route_web_socket("**/*",listen)
     page.on("pageerror",lambda error:errors.append(str(error)))
     page.on("console",lambda msg:errors.append(msg.text) if "Content Security Policy" in msg.text else None)
     for w in (390,1440):
@@ -89,6 +101,14 @@ with sync_playwright() as p:
         assert page.text_content("#manual")==""
         assert page.inner_text("#leadsList strong")=="<b>Sample</b>"
         assert page.inner_text("#assignTasksList strong")=="<b>Demo</b>"
+        page.wait_for_selector("#syncState:has-text('Trực tiếp')")
+        page.wait_for_timeout(500)
+        assert len(sockets)==1
+        payload={"ids":[1],"data":{"type":"INSERT","schema":"public","table":"lumiel_outbox",
+                 "record":{"topic":"admin"},"columns":[{"name":"topic","type":"text"}]}}
+        with page.expect_request("**/lumiel_tasks?*"):
+            sockets[0].send(json.dumps({"topic":"realtime:lumiel-admin","event":"postgres_changes","payload":payload}))
+        page.wait_for_timeout(400)
         page.on("dialog",lambda dialog:dialog.accept())
         for width in (1440,390):
             page.set_viewport_size({"width":width,"height":900})
@@ -111,6 +131,10 @@ with sync_playwright() as p:
         page.wait_for_selector("#authForm")
         assert not page.text_content("#assignTasksList")
         assert page.inner_text("#leadsList")=="" and requests[-1]=="/auth/v1/logout"
+    page.goto(production)
+    with page.expect_request("**/lumiel_agent_events_public?*"):
+        page.evaluate("window.dispatchEvent(new Event('online'))")
+    assert len(sockets)==2
     assert not errors,errors
-    print("Preview isolation, layout, CSP, mocked admin gate, plain text and logout passed")
+    print("Realtime notifications, reconnect, preview isolation, layout, CSP, mocked admin gate, plain text and logout passed")
     browser.close()
