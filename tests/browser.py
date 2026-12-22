@@ -1,0 +1,81 @@
+"""Offline browser test. Intercept every request and serve only fixtures."""
+from pathlib import Path
+import mimetypes
+from urllib.parse import urlsplit
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1] / "public"
+csp = next(line.split(": ",1)[1] for line in (root/"_headers").read_text().splitlines()
+           if "Content-Security-Policy:" in line)
+production = "https://lumiel-6wf.pages.dev"
+preview = "https://codex.lumiel-6wf.pages.dev"
+requests, errors = [], []
+admin = False
+
+def handle(route):
+    url = urlsplit(route.request.url)
+    if url.hostname in ("lumiel-6wf.pages.dev", "codex.lumiel-6wf.pages.dev"):
+        path = root / (url.path.strip("/") or "index.html")
+        if path.is_file() and root in path.resolve().parents:
+            return route.fulfill(path=path, content_type=mimetypes.guess_type(path)[0],
+                                 headers={"Content-Security-Policy":csp})
+        return route.fulfill(status=404)
+    requests.append(url.path)
+    session = {"expires_in":3600,"access_token":"fixture","user":{"email":"fixture@example.invalid",
+               "factors":[{"id":"sample","factor_type":"totp","status":"verified"}]}}
+    if admin:
+        session["user"]["factors"]=[]
+    result = {
+        "/auth/v1/signup":{"id":"example"},
+        "/auth/v1/factors":{"id":"sample","totp":{"secret":"fixture","qr_code":"<svg xmlns='http://www.w3.org/2000/svg'/>"}},
+        "/auth/v1/token":session, "/auth/v1/factors/sample/challenge":{"id":"test"},
+        "/auth/v1/factors/sample/verify":session, "/rest/v1/rpc/lumiel_admin_ready":admin,
+        "/rest/v1/lumiel_customer_leads":[{"name":"<b>Sample</b>","goal":"A & B"}],
+        "/rest/v1/lumiel_tasks":[{"id":"sample","title":"<b>Demo</b>"}]
+    }.get(url.path,[])
+    route.fulfill(json=result)
+
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=which("chromium"))
+    page=browser.new_page(service_workers="block")
+    page.set_default_timeout(4000)
+    page.route("**/*",handle)
+    page.on("pageerror",lambda error:errors.append(str(error)))
+    page.on("console",lambda msg:errors.append(msg.text) if "Content Security Policy" in msg.text else None)
+    for w in (390,1440):
+        page.set_viewport_size({"width":w,"height":900})
+        page.goto(preview)
+        assert page.locator(".mini-agent").count()==13
+        assert page.locator("[data-lead-form] button:disabled").count()==3
+        assert page.evaluate("document.documentElement.scrollWidth") == w
+    page.goto(preview+"/admin.html")
+    assert page.locator("#email").is_disabled() and not requests
+    page.goto(production+"/admin.html")
+    page.click("#switchMode")
+    page.fill("#email","fixture@example.invalid")
+    page.fill("#password","fixture-example")
+    page.click("#continue")
+    page.wait_for_selector("#authStatus:has-text('kiểm tra email')")
+    for admin in (False,True):
+        page.fill("#email","fixture@example.invalid")
+        page.fill("#password","fixture")
+        page.click("#continue")
+        page.wait_for_selector("#otp")
+        assert page.is_visible("#enrollment")==admin
+        page.fill("#otp","123456")
+        page.click("#continue")
+        if not admin:
+            page.wait_for_selector("#authStatus:has-text('Không thể')")
+            assert not any('/rest/v1/lumiel_' in path for path in requests)
+            continue
+        page.wait_for_selector("#leadsList strong")
+        assert page.text_content("#manual")==""
+        assert page.inner_text("#leadsList strong")=="<b>Sample</b>"
+        assert page.inner_text("#assignTasksList strong")=="<b>Demo</b>"
+        page.click("#signOutBtn")
+        page.wait_for_selector("#authForm")
+        assert page.inner_text("#leadsList")=="" and requests[-1]=="/auth/v1/logout"
+    assert not errors,errors
+    print("Preview isolation, layout, CSP, mocked admin gate, plain text and logout passed")
+    browser.close()

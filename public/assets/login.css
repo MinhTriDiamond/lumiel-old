@@ -1,0 +1,12 @@
+.admin-main [hidden] {display:none!important}
+.admin-main {min-height:90vh}
+#authForm {margin:3vh auto;padding:clamp(20px,4vw,42px);box-shadow:0 16px 58px #94601a12}
+#authForm h1 {font-size:clamp(32px,5vw,46px);letter-spacing:0;line-height:1.35}
+#authForm fieldset {border:0;margin:0;padding:0;display:grid;gap:16px;min-width:0}
+#authForm small,#authForm p {margin:0}
+#authForm .form-status {font-weight:500}
+#authForm button:disabled {opacity:.6;cursor:wait}
+#qr {display:block;width:min(100%,230px);margin:12px auto}
+#manual {overflow-wrap:anywhere}
+#otp {letter-spacing:.3em}
+.admin-main .list {overflow-wrap:anywhere}
