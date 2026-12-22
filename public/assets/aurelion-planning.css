@@ -1,0 +1,12 @@
+#aurelionPanel .aurelion-intro{background:linear-gradient(135deg,#fffaf0,#eef6ff);border:1px solid #e8d7b8;border-radius:22px;padding:20px;margin:16px 0}
+#aurelionPanel .aurelion-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+#aurelionPanel .aurelion-card{background:#fff;border:1px solid #e8dac6;border-radius:22px;padding:20px;box-shadow:0 10px 30px #8350190d}
+#aurelionPanel .aurelion-plan{border:1px solid #e8dac6;border-radius:18px;padding:16px;margin:0 0 14px;background:#fffdf8}
+#aurelionPanel .aurelion-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#aurelionPanel .aurelion-chip{display:inline-flex;border-radius:999px;padding:6px 10px;background:#eef4ff;color:#244a78;font-size:.9rem;font-weight:650}
+#aurelionPanel .aurelion-text{white-space:pre-wrap;overflow-wrap:anywhere}
+#aurelionPanel .aurelion-step{border-left:4px solid #d9b96a;background:#fffaf0;border-radius:12px;padding:12px 14px;margin:10px 0}
+#aurelionPanel .aurelion-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#aurelionPanel .aurelion-safe{color:#276749;font-weight:650}
+#aurelionPanel textarea{width:100%}
+@media(max-width:900px){#aurelionPanel .aurelion-grid{grid-template-columns:1fr}}

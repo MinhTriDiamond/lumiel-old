@@ -37,6 +37,7 @@ async function loadAdmin(background=false){
   await Promise.allSettled([
     loadAssignTasks(background===true),
     window.loadCouncil?.(),
+    window.loadAurelionPlans?.(),
     loadTable("lumiel_customer_requests",$("customerRequestsList"),"request_code,customer_name,contact_type,contact_value,need_type,content,status,department_code,draft_reply,created_at",r=>row(r.request_code+" - "+r.customer_name,r.status,r.need_type,r.contact_type+": "+r.contact_value,r.content,r.department_code?"Phòng "+r.department_code:"Chưa phân loại",r.draft_reply?"Nháp: "+r.draft_reply:"Chưa có nháp")),
     loadTable("lumiel_customer_leads",$("leadsList"),"name,lead_type,service,goal",r=>row(r.name,r.lead_type,r.service,r.goal)),
     loadTable("lumiel_customer_tasks",$("tasksList"),"customer_name,status,service",r=>row(r.customer_name,r.status,r.service)),
@@ -74,6 +75,7 @@ async function signOut(){
   document.querySelectorAll("#adminPanel form").forEach(form=>form.reset());
   clearDashboard();
   window.clearCouncil?.();
+  window.clearAurelionPlans?.();
   login.reset();
   if(!previous)return true;
   try{return (await fetch(cfg.supabaseUrl+"/auth/v1/logout?scope=local",options)).ok;}

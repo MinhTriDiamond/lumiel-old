@@ -35,7 +35,11 @@ def handle(route):
         "/auth/v1/token":session, "/auth/v1/factors/sample/challenge":{"id":"test"},
         "/auth/v1/factors/sample/verify":session, "/rest/v1/rpc/lumiel_admin_ready":admin,
         "/rest/v1/lumiel_customer_leads":[{"name":"<b>Sample</b>","goal":"A & B"}],
-        "/rest/v1/lumiel_tasks":[{"id":"sample","title":"<b>Demo</b>","status":"waiting_approval","revision":0}]
+        "/rest/v1/lumiel_tasks":[{"id":"sample","title":"<b>Demo</b>","status":"waiting_approval","revision":0}],
+        "/rest/v1/lumiel_aurelion_plans":[{"id":"plan-sample","revision":0}] if route.request.method=="POST" else [],
+        "/rest/v1/lumiel_aurelion_plan_steps":[],
+        "/rest/v1/lumiel_aurelion_plan_decisions":[],
+        "/rest/v1/rpc/decide_lumiel_aurelion_plan":{}
     }.get(url.path,[])
     route.fulfill(json=result)
 
@@ -109,6 +113,18 @@ with sync_playwright() as p:
         page.click('[data-view="council"]')
         assert page.is_visible("#councilForm")
         assert page.locator('[name="councilRecipient"]:checked').count()==3
+        page.click('[data-view="aurelion"]')
+        assert page.is_visible("#aurelionPlanForm")
+        assert "chưa gọi mô hình AI trả phí" in page.inner_text("#aurelionPanel")
+        page.fill("#aurelionPlanForm [name=title]","Kế hoạch mẫu")
+        page.fill("#aurelionPlanForm [name=goal]","Nghiên cứu nâng cấp website LUMIEL")
+        page.fill("#aurelionPlanForm [name=steps]","Nghiên cứu hiện trạng | 02 | Báo cáo có bằng chứng | 0 | Đọc dữ liệu công khai | Không suy diễn")
+        page.fill("#aurelionPlanForm [name=acceptance_criteria]","Báo cáo rõ ràng và có bằng chứng")
+        page.click("#aurelionPlanForm button[type=submit]")
+        page.wait_for_selector("#aurelionStatus:has-text('chưa gọi mô hình AI trả phí')")
+        assert writes[0][0]["planning_source"]=="tri_manual"
+        assert writes[1][0]["agent_name"]=="SOPHIEL" and writes[1][0]["reviewer_code"]=="05"
+        assert writes[2]["p_decision"]=="submitted"
         page.click('[data-view="work"]')
         page.on("dialog",lambda dialog:dialog.accept())
         for width in (1440,390):
@@ -122,12 +138,12 @@ with sync_playwright() as p:
             page.fill("#assignForm [name="+key+"]","Demo")
         page.click("#assignForm button")
         page.wait_for_selector("#workTitle:has-text('Hồ sơ')")
-        assert writes[0][0]["reviewer_code"]=="05" and writes[0][0]["primary_code"]=="01"
+        assert writes[3][0]["reviewer_code"]=="05" and writes[3][0]["primary_code"]=="01"
         page.click("#assignTasksList summary")
         page.click("#assignTasksList button:first-of-type")
         page.wait_for_selector("#assignTasksList details:not([open])")
-        assert writes[1]["p_status"]=="approved" and writes[1]["p_revision"]==0
-        assert len(writes)==2
+        assert writes[4]["p_status"]=="approved" and writes[4]["p_revision"]==0
+        assert len(writes)==5
         page.click("#signOutBtn")
         page.wait_for_selector("#authForm")
         assert not page.text_content("#assignTasksList")
@@ -137,5 +153,5 @@ with sync_playwright() as p:
         page.evaluate("window.dispatchEvent(new Event('online'))")
     assert len(sockets)==2
     assert not errors,errors
-    print("Realtime notifications, reconnect, preview isolation, layout, CSP, mocked admin gate, plain text and logout passed")
+    print("Realtime notifications, reconnect, preview isolation, AURELION planning, layout, CSP, mocked admin gate, plain text and logout passed")
     browser.close()
