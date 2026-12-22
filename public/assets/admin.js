@@ -43,6 +43,18 @@ async function loadAdmin(){
   ]);
 }
 const login=$("authForm");
+const togglePassword=$("togglePassword");
+function setPasswordVisible(visible){
+  const action=visible?"Ẩn":"Hiện";
+  $("password").type=visible?"text":"password";
+  togglePassword.querySelector("span").textContent=action;
+  togglePassword.setAttribute("aria-label",action+" mật khẩu");
+}
+togglePassword.onclick=()=>setPasswordVisible($("password").type==="password");
+window.addEventListener("blur",()=>setPasswordVisible(false));
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)setPasswordVisible(false);
+});
 if(!cfg){
   for(const field of login.elements) field.disabled=true;
   $("authStatus").textContent="Đăng nhập đã tắt trên bản xem trước.";
@@ -63,6 +75,7 @@ async function signOut(){
 let mode="login";
 let factorPath="";
 function showStep(next){
+  setPasswordVisible(false);
   mode=next;
   const mfa=next==="mfa", signup=next==="signup";
   $("credentials").disabled=$("credentials").hidden=mfa;
@@ -115,6 +128,7 @@ async function startMfa(){
 login.addEventListener("submit",async e=>{
   e.preventDefault();
   if(!cfg||$("continue").disabled)return;
+  setPasswordVisible(false);
   busy(true);
   $("authStatus").textContent="Đang xác minh…";
   try{

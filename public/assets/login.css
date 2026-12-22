@@ -10,3 +10,14 @@
 #manual {overflow-wrap:anywhere}
 #otp {letter-spacing:.3em}
 .admin-main .list {overflow-wrap:anywhere}
+.password-field {display:grid;gap:7px;min-width:0}
+.password-control {position:relative}
+#password {padding-right:94px}
+#togglePassword {
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:80px;min-height:44px;border:0;border-radius:10px;
+  background:transparent;color:var(--blue);cursor:pointer;font:600 14px system-ui;
+}
+#togglePassword:hover {background:#fbf2e4}
+#password[type=password] + button .eye-slash {display:none}

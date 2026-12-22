@@ -16,7 +16,20 @@
       <h1 id="loginTitle">Đăng nhập</h1>
       <fieldset id="credentials">
         <label>Email<input id="email" type="email" required autocomplete="username"></label>
-        <label>Mật khẩu<input id="password" type="password" required autocomplete="current-password"></label>
+        <div class="password-field">
+          <label for="password">Mật khẩu</label>
+          <div class="password-control">
+            <input id="password" type="password" required autocomplete="current-password">
+            <button type="button" id="togglePassword" aria-controls="password" aria-label="Hiện mật khẩu">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="eye-slash" d="M3 3L21 21"/>
+              </svg>
+              <span>Hiện</span>
+            </button>
+          </div>
+        </div>
       </fieldset>
       <fieldset id="secondStep" disabled hidden>
         <div id="enrollment" hidden>
