@@ -81,14 +81,15 @@ let factorPath="";
 function showStep(next){
   setPasswordVisible(false);
   mode=next;
-  const mfa=next==="mfa", signup=next==="signup";
+  const mfa=next==="mfa";
   $("credentials").disabled=$("credentials").hidden=mfa;
   $("secondStep").disabled=$("secondStep").hidden=!mfa;
-  $("loginTitle").textContent=mfa?"Xác thực hai bước":signup?"Tạo tài khoản":"Đăng nhập";
-  $("continue").textContent=mfa?"Xác nhận":signup?"Đăng ký":"Tiếp tục";
-  $("switchMode").textContent=next==="login"?"Tạo tài khoản":"Quay lại đăng nhập";
-  $("password").autocomplete=signup?"new-password":"current-password";
-  $("password").minLength=signup?12:1;
+  $("loginTitle").textContent=mfa?"Xác thực hai bước":"Đăng nhập";
+  $("continue").textContent=mfa?"Xác nhận":"Tiếp tục";
+  $("switchMode").hidden=next!=="mfa";
+  $("switchMode").textContent="Quay lại đăng nhập";
+  $("password").autocomplete="current-password";
+  $("password").minLength=1;
   $("password").value=$("otp").value="";
   if(!mfa){
     factorPath="";
@@ -110,8 +111,6 @@ async function resetLogin(message){
 }
 $("switchMode").onclick=()=>{
   if(mode==="mfa")return resetLogin("");
-  showStep(mode==="login"?"signup":"login");
-  $("authStatus").textContent=mode==="signup"?"Dùng mật khẩu riêng ít nhất 12 ký tự.":"";
 };
 async function startMfa(){
   let factor=session.user.factors?.find(f=>f.factor_type==="totp"&&f.status==="verified");
@@ -139,12 +138,6 @@ login.addEventListener("submit",async e=>{
     if(mode!=="mfa"){
       const credentials={email:$("email").value.trim(),password:$("password").value};
       $("password").value="";
-      if(mode==="signup"){
-        const data=await auth("signup?redirect_to="+encodeURIComponent(location.origin+"/admin"),credentials);
-        if(data.access_token)session=data;
-        await resetLogin("Hãy kiểm tra email xác nhận nếu có, sau đó đăng nhập để thiết lập xác thực hai bước.");
-        return;
-      }
       session=await auth("token?grant_type=password",credentials);
       if(!session?.access_token)throw new Error("Session");
       await startMfa();
@@ -189,7 +182,7 @@ $("signOutBtn").onclick=()=>resetLogin("Đã đăng xuất khỏi trình duyệt
 const deptHeads={"01":"AURELION","02":"SOPHIEL","03":"NOVIEL","04":"ARCHIEL","05":"VERITIEL","06":"CLARIEL","07":"STELLARIA","08":"AMORIEL","09":"GUARDIEL","10":"VALORIEL","11":"ASCENDIEL","12":"ABUNDIEL","13":"COSMIA"};
 const deptNames={"01":"Văn phòng điều hành","02":"Nghiên cứu và Chiến lược","03":"Sản phẩm","04":"Kỹ thuật","05":"Chất lượng, Bảo mật và Tuân thủ","06":"Nội dung và Giáo dục","07":"Truyền thông và Thương hiệu","08":"Chăm sóc Thành viên","09":"Vận hành và Dữ liệu","10":"Tài chính và Kiểm chứng Giá trị","11":"Nhân sự và Đào tạo Agent","12":"Kinh doanh và Doanh thu","13":"Đối tác và Cộng đồng Quốc tế"};
 document.querySelectorAll(".dept-select,#inspectionRoom").forEach(sel=>{
-  sel.innerHTML=Object.keys(deptHeads).map(c=>`<option value="${c}">${c} - ${deptNames[c]} - ${deptHeads[c]}</option>`).join("");
+  sel.replaceChildren(...Object.keys(deptHeads).map(c=>new Option(`${c} - ${deptNames[c]} - ${deptHeads[c]}`,c)));
 });
 if($("inspectionRoom"))$("inspectionRoom").value="06";
 async function insertRows(table,rows){
@@ -231,5 +224,10 @@ handleEventForm("approvalForm",d=>[eventRow(d.dept,"TRI","approval_wait","waitin
 
 const deptChecks=$("deptChecks");
 if(deptChecks){
-  deptChecks.innerHTML=Object.keys(deptHeads).map(c=>`<label><input type="checkbox" name="dept" value="${c}"> ${c} - ${deptNames[c]}</label>`).join("");
+  deptChecks.replaceChildren(...Object.keys(deptHeads).map(c=>{
+    const label=document.createElement("label"), input=document.createElement("input");
+    input.type="checkbox"; input.name="dept"; input.value=c;
+    label.append(input,document.createTextNode(` ${c} - ${deptNames[c]}`));
+    return label;
+  }));
 }
