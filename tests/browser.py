@@ -52,7 +52,20 @@ with sync_playwright() as p:
     page.goto(preview+"/admin.html")
     assert page.locator("#email").is_disabled() and not requests
     page.goto(production+"/admin.html")
+    for width in (390,1440):
+        page.set_viewport_size({"width":width,"height":900})
+        page.fill("#password","fixture")
+        for label,kind in [("Hiện","text"),("Ẩn","password")]:
+            page.get_by_role("button",name=label+" mật khẩu").click()
+            assert page.get_attribute("#password","type")==kind
+            assert page.input_value("#password")=="fixture"
+        page.click("#togglePassword")
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        assert page.get_attribute("#password","type")=="password"
+    assert not requests
     page.click("#switchMode")
+    page.click("#togglePassword")
+    assert page.get_attribute("#password","type")=="text"
     page.fill("#email","fixture@example.invalid")
     page.fill("#password","fixture-example")
     page.click("#continue")
