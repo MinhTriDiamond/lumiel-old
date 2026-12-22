@@ -70,9 +70,11 @@ create table if not exists public.lumiel_aurelion_plan_decisions (
   decision text not null check (decision in ('submitted','revised','approved','needs_revision','rejected')),
   note text check (note is null or char_length(note) <= 5000),
   plan_revision integer not null check (plan_revision >= 0),
+  approved_snapshot jsonb,
   decided_by uuid,
   decided_by_email text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  check ((decision='approved') = (approved_snapshot is not null))
 );
 
 create index if not exists lumiel_aurelion_plans_status_idx on public.lumiel_aurelion_plans(status, created_at desc);
@@ -149,9 +151,10 @@ create or replace function public.lumiel_aurelion_validate_payload(p_plan jsonb,
 returns void language plpgsql set search_path='' as $$
 declare
   v_step jsonb;
-  v_total numeric(14,2)=0;
+  v_total_cents bigint=0;
   v_estimated numeric;
   v_budget numeric;
+  v_step_cost numeric;
   v_codes text[];
 begin
   if p_plan is null or jsonb_typeof(p_plan)<>'object' then
@@ -176,7 +179,12 @@ begin
   exception when others then
     raise exception 'invalid plan budget' using errcode='22023';
   end;
-  if v_estimated < 0 or v_budget < 0 or v_estimated > v_budget then
+  if v_estimated < 0 or v_budget < 0
+     or v_estimated*100 <> trunc(v_estimated*100)
+     or v_budget*100 <> trunc(v_budget*100) then
+    raise exception 'budget amounts must be exact cents' using errcode='22023';
+  end if;
+  if round(v_estimated*100)::bigint > round(v_budget*100)::bigint then
     raise exception 'estimated cost exceeds budget cap' using errcode='22023';
   end if;
   for v_step in select value from jsonb_array_elements(p_steps) loop
@@ -199,16 +207,20 @@ begin
       raise exception 'invalid step support agents' using errcode='22023';
     end if;
     begin
-      if coalesce((v_step->>'estimated_cost_usd')::numeric,0) < 0 then
-        raise exception 'invalid step cost' using errcode='22023';
+      v_step_cost=coalesce((v_step->>'estimated_cost_usd')::numeric,0);
+      if v_step_cost < 0 or v_step_cost*100 <> trunc(v_step_cost*100) then
+        raise exception 'step cost must be exact cents' using errcode='22023';
       end if;
-      v_total=v_total+coalesce((v_step->>'estimated_cost_usd')::numeric,0);
+      v_total_cents=v_total_cents+round(v_step_cost*100)::bigint;
     exception when sqlstate '22023' then raise;
     when others then raise exception 'invalid step cost' using errcode='22023';
     end;
   end loop;
-  if abs(v_total - v_estimated) > 0.01 then
+  if v_total_cents <> round(v_estimated*100)::bigint then
     raise exception 'estimated cost must equal total step cost' using errcode='22023';
+  end if;
+  if v_total_cents > round(v_budget*100)::bigint then
+    raise exception 'total step cost exceeds budget cap' using errcode='22023';
   end if;
 end;
 $$;
@@ -375,6 +387,9 @@ begin
   if p_client_request_id is null then
     raise exception 'client request id required' using errcode='22023';
   end if;
+  if p_plan_id is null or p_revision is null or p_revision < 0 then
+    raise exception 'valid plan revision required' using errcode='22023';
+  end if;
   perform public.lumiel_aurelion_validate_payload(p_plan,p_steps);
   v_fingerprint=md5(jsonb_build_object('plan_id',p_plan_id,'revision',p_revision,'plan',p_plan,'steps',p_steps,'submit',coalesce(p_submit,true))::text);
   select * into v_existing from public.lumiel_aurelion_plan_decisions
@@ -441,9 +456,13 @@ declare
   v_existing public.lumiel_aurelion_plan_decisions;
   v_next_status text;
   v_fingerprint text;
+  v_snapshot jsonb;
 begin
   if not public.is_lumiel_admin() then
     raise exception 'admin required' using errcode='42501';
+  end if;
+  if p_plan_id is null or p_revision is null or p_revision < 0 then
+    raise exception 'valid plan revision required' using errcode='22023';
   end if;
   if p_decision not in ('submitted','approved','needs_revision','rejected') then
     raise exception 'invalid decision' using errcode='22023';
@@ -478,13 +497,16 @@ begin
     perform public.lumiel_aurelion_validate_stored(p_plan_id);
   end if;
   v_next_status=case p_decision when 'submitted' then 'waiting_tri_approval' else p_decision end;
-  insert into public.lumiel_aurelion_plan_decisions(client_request_id,request_fingerprint,plan_id,decision,note,plan_revision,decided_by,decided_by_email)
-  values(p_client_request_id,v_fingerprint,p_plan_id,p_decision,nullif(trim(p_note),''),p_revision,auth.uid(),auth.jwt()->>'email');
+  if p_decision='approved' then
+    v_snapshot=public.lumiel_aurelion_snapshot(p_plan_id);
+  end if;
+  insert into public.lumiel_aurelion_plan_decisions(client_request_id,request_fingerprint,plan_id,decision,note,plan_revision,approved_snapshot,decided_by,decided_by_email)
+  values(p_client_request_id,v_fingerprint,p_plan_id,p_decision,nullif(trim(p_note),''),p_revision,v_snapshot,auth.uid(),auth.jwt()->>'email');
   update public.lumiel_aurelion_plans
   set status=v_next_status,
       revision=revision+1,
       approved_revision=case when p_decision='approved' then p_revision else approved_revision end,
-      approved_snapshot=case when p_decision='approved' then public.lumiel_aurelion_snapshot(p_plan_id) else approved_snapshot end,
+      approved_snapshot=case when p_decision='approved' then v_snapshot else approved_snapshot end,
       approved_at=case when p_decision='approved' then now() else approved_at end,
       decided_by=case when p_decision='submitted' then decided_by else auth.uid() end,
       decided_by_email=case when p_decision='submitted' then decided_by_email else auth.jwt()->>'email' end,

@@ -33,7 +33,9 @@ Sau kiểm chứng độc lập của Codex trên PR #12, Phase 03A được s�
 - Tạo kế hoạch, lưu bước và trình duyệt diễn ra trong một giao dịch duy nhất qua RPC `create_lumiel_aurelion_plan`.
 - Chỉnh sửa toàn bộ nội dung và bước qua RPC `update_lumiel_aurelion_plan`. Mỗi bản sửa tăng `revision`, rời trạng thái đã duyệt và phải trình Tri duyệt lại.
 - Quyết định chỉ ghi qua RPC `decide_lumiel_aurelion_plan`.
-- Khi Tri duyệt, hệ thống lưu `approved_revision` và `approved_snapshot` bất biến gồm toàn bộ nội dung kế hoạch và các bước tại đúng phiên bản được duyệt. Sửa kế hoạch sau đó không ghi đè snapshot này.
+- Khi Tri duyệt, hệ thống lưu `approved_revision` và `approved_snapshot` bất biến gồm toàn bộ nội dung kế hoạch và các bước tại đúng phiên bản được duyệt. Mỗi quyết định phê duyệt trong `lumiel_aurelion_plan_decisions` cũng lưu snapshot bất biến riêng của đúng lần duyệt đó, nên duyệt phiên bản mới không thay thế bản chụp các lần duyệt trước và luôn tái dựng được chính xác nội dung từng được duyệt.
+- Mọi RPC chỉnh sửa và quyết định bắt buộc `revision` hợp lệ, từ chối `NULL` phía máy chủ để chống ghi đè phiên bản không bị vô hiệu.
+- Ngân sách tính theo cent nguyên: chi phí từng bước, tổng dự kiến và ngân sách trần phải là số cent chẵn, tổng các bước khớp chính xác tổng dự kiến và không vượt trần, kiểm tra khi tạo, sửa, trình và duyệt.
 - Máy chủ kiểm tra trước khi lưu, trình và duyệt: tối thiểu một bước hợp lệ, Agent phụ trách, Agent kiểm tra khác Agent phụ trách, tiêu chí nghiệm thu từng bước và toàn kế hoạch, tổng chi phí các bước bằng chi phí dự kiến và không vượt ngân sách trần.
 - Mã yêu cầu chống trùng được đối chiếu với dấu vân tay nội dung và người thực hiện. Thử lại cùng nội dung trả kết quả cũ, dùng lại mã với nội dung khác bị báo xung đột.
 - Khi Tri yêu cầu chỉnh sửa, giao diện có nút **Chỉnh sửa và trình lại** để sửa đầy đủ nội dung, các bước, Agent, tiêu chí, chi phí và ngân sách rồi trình lại.
@@ -59,7 +61,9 @@ Bản xem trước Cloudflare bị cách ly khỏi Supabase thật từ PR #11. 
 - Kế hoạch không có bước bị chặn khi tạo, trình và duyệt.
 - Ngân sách lệch tổng hoặc vượt trần bị chặn.
 - Cập nhật trực tiếp kế hoạch, bước và quyết định bị từ chối.
-- Snapshot đã duyệt giữ nguyên sau khi sửa kế hoạch.
+- Snapshot đã duyệt giữ nguyên sau khi sửa kế hoạch, và mọi snapshot qua nhiều lần duyệt đều được bảo toàn trong lịch sử quyết định.
+- Revision `NULL` bị từ chối ở RPC sửa và quyết định.
+- Vượt ngân sách đúng 0,01 USD và số lẻ cent bị chặn.
 - Tạo, sửa và quyết định thử lại cùng mã không tạo trùng; đổi nội dung với cùng mã bị báo xung đột.
 - Vòng yêu cầu sửa, chỉnh sửa đầy đủ và trình lại hoàn thành.
 - Quản trị chưa xác thực hai lớp và khách công khai không đọc hoặc ghi được.

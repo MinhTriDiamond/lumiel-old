@@ -101,6 +101,10 @@ const create=(id,payload,steps,submit=true)=>one(
 await assert.rejects(create(createId,planPayload(),[]),/at least one valid step/);
 await assert.rejects(create(createId,planPayload({estimated_cost_usd:5,budget_cap_usd:10}),[stepPayload()]),/must equal total/);
 await assert.rejects(create(createId,planPayload({estimated_cost_usd:5,budget_cap_usd:1}),[stepPayload({estimated_cost_usd:5})]),/exceeds budget/);
+// P2-05 (Codex lần 2): vượt đúng 0,01 USD và lẻ cent đều bị chặn phía máy chủ.
+await assert.rejects(create(createId,planPayload({estimated_cost_usd:0,budget_cap_usd:0}),[stepPayload({estimated_cost_usd:0.01})]),/must equal total/);
+await assert.rejects(create(createId,planPayload({estimated_cost_usd:0.01,budget_cap_usd:0}),[stepPayload({estimated_cost_usd:0.01})]),/exceeds budget/);
+await assert.rejects(create(createId,planPayload({estimated_cost_usd:0.001,budget_cap_usd:1}),[stepPayload({estimated_cost_usd:0.001})]),/exact cents/);
 assert.equal((await one('select count(*)::int n from public.lumiel_aurelion_plans')).n,0);
 
 // P2-01: một RPC tạo kế hoạch, bước và trình duyệt; thử lại cùng mã không trùng.
@@ -166,6 +170,31 @@ const revised=await one(
 assert.equal(revised.status,'waiting_tri_approval');
 assert.equal(revised.revision,5);
 assert.equal((await one('select count(*)::int n from public.lumiel_aurelion_plan_steps where plan_id=$1',[created.id])).n,2);
+
+// P2-04 (Codex lần 2): revision NULL bị từ chối ở cả sửa và quyết định.
+await assert.rejects(one(
+  'select * from public.update_lumiel_aurelion_plan($1,$2,$3,$4::jsonb,$5::jsonb,$6)',
+  [created.id,null,'30000000-0000-4000-8000-000000000003',
+   JSON.stringify(planPayload()),JSON.stringify([stepPayload()]),true]),/valid plan revision/);
+await assert.rejects(decide('20000000-0000-4000-8000-000000000005',null,'approved'),/valid plan revision/);
+
+// P1-03 (Codex lần 2): duyệt lần hai không thay thế snapshot lần một.
+const approvedAgain=await decide('20000000-0000-4000-8000-000000000006',5,'approved','Tri duyệt phiên bản mới');
+assert.equal(approvedAgain.status,'approved');
+assert.equal(approvedAgain.approved_revision,5);
+assert.equal(approvedAgain.approved_snapshot.plan.goal,'Mục tiêu sau khi Tri yêu cầu sửa');
+const approvalSnapshots=await db.query(
+  `select plan_revision,approved_snapshot->'plan'->>'goal' goal,
+          jsonb_array_length(approved_snapshot->'steps') steps
+   from public.lumiel_aurelion_plan_decisions
+   where plan_id=$1 and decision='approved' order by plan_revision`,[created.id]);
+assert.equal(approvalSnapshots.rows.length,2);
+assert.equal(approvalSnapshots.rows[0].plan_revision,1);
+assert.equal(approvalSnapshots.rows[0].goal,planPayload().goal);
+assert.equal(approvalSnapshots.rows[0].steps,1);
+assert.equal(approvalSnapshots.rows[1].plan_revision,5);
+assert.equal(approvalSnapshots.rows[1].goal,'Mục tiêu sau khi Tri yêu cầu sửa');
+assert.equal(approvalSnapshots.rows[1].steps,2);
 
 // Dữ liệu rỗng lọt vào bằng đường đặc quyền vẫn không trình hoặc duyệt được.
 await db.exec('reset role');
