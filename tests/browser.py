@@ -12,6 +12,7 @@ production = "https://lumiel-6wf.pages.dev"
 preview = "https://codex.lumiel-6wf.pages.dev"
 requests, errors = [], []
 admin = False
+writes = []
 
 def handle(route):
     url = urlsplit(route.request.url)
@@ -22,6 +23,8 @@ def handle(route):
                                  headers={"Content-Security-Policy":csp})
         return route.fulfill(status=404)
     requests.append(url.path)
+    if route.request.method=="POST" and url.path.startswith("/rest/v1/") and not url.path.endswith("admin_ready"):
+        writes.append(route.request.post_data_json)
     session = {"expires_in":3600,"access_token":"fixture","user":{"email":"fixture@example.invalid",
                "factors":[{"id":"sample","factor_type":"totp","status":"verified"}]}}
     if admin:
@@ -32,7 +35,7 @@ def handle(route):
         "/auth/v1/token":session, "/auth/v1/factors/sample/challenge":{"id":"test"},
         "/auth/v1/factors/sample/verify":session, "/rest/v1/rpc/lumiel_admin_ready":admin,
         "/rest/v1/lumiel_customer_leads":[{"name":"<b>Sample</b>","goal":"A & B"}],
-        "/rest/v1/lumiel_tasks":[{"id":"sample","title":"<b>Demo</b>"}]
+        "/rest/v1/lumiel_tasks":[{"id":"sample","title":"<b>Demo</b>","status":"waiting_approval","revision":0}]
     }.get(url.path,[])
     route.fulfill(json=result)
 
@@ -82,12 +85,31 @@ with sync_playwright() as p:
             page.wait_for_selector("#authStatus:has-text('Không thể')")
             assert not any('/rest/v1/lumiel_' in path for path in requests)
             continue
-        page.wait_for_selector("#leadsList strong")
+        page.wait_for_selector("#leadsList strong",state="attached")
         assert page.text_content("#manual")==""
         assert page.inner_text("#leadsList strong")=="<b>Sample</b>"
         assert page.inner_text("#assignTasksList strong")=="<b>Demo</b>"
+        page.on("dialog",lambda dialog:dialog.accept())
+        for width in (1440,390):
+            page.set_viewport_size({"width":width,"height":900})
+            assert page.evaluate("document.documentElement.scrollWidth")==width
+            page.click("#newTask")
+            assert page.evaluate("document.documentElement.scrollWidth")==width
+            page.click("#cancelTask")
+        page.click("#newTask")
+        for key in ("title","detail","expected_result","acceptance_criteria"):
+            page.fill("#assignForm [name="+key+"]","Demo")
+        page.click("#assignForm button")
+        page.wait_for_selector("#workTitle:has-text('Hồ sơ')")
+        assert writes[0][0]["reviewer_code"]=="05" and writes[0][0]["primary_code"]=="01"
+        page.click("#assignTasksList summary")
+        page.click("#assignTasksList button:first-of-type")
+        page.wait_for_selector("#assignTasksList details:not([open])")
+        assert writes[1]["p_status"]=="approved" and writes[1]["p_revision"]==0
+        assert len(writes)==2
         page.click("#signOutBtn")
         page.wait_for_selector("#authForm")
+        assert not page.text_content("#assignTasksList")
         assert page.inner_text("#leadsList")=="" and requests[-1]=="/auth/v1/logout"
     assert not errors,errors
     print("Preview isolation, layout, CSP, mocked admin gate, plain text and logout passed")
