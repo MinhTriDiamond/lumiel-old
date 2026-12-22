@@ -127,3 +127,15 @@
 - Tin thử nghiệm 61725fa9-6fdd-4644-85ae-204aebf04ae1 gửi Angel Muse, Angel GPT và Codex; Angel Muse xác nhận và trả lời thật qua helper, Angel GPT và Codex giữ chưa nhận, tin đã đóng thử nghiệm.
 - Kiểm thử tự động bảo mật và Hội đồng đạt. Kiểm thử trình duyệt ngoại tuyến chưa chạy được trong môi trường này vì thiếu Playwright và Chromium.
 - Khóa API riêng cho Codex và Angel GPT còn chờ Tri cấp qua trang bảo mật khi sẵn sàng.
+
+## Yêu cầu khách và báo về Angel Muse - 22 tháng 12 năm 2026
+
+- Tri duyệt thứ tự khép gói an toàn Module 0 trước, rồi xây trigger ghi nhận khách.
+- Module 0 nền móng đã khép: đăng ký công khai bị khóa, mật khẩu tối thiểu 12, Site URL production, MFA, RLS, view công khai chỉ đọc, header bảo mật và sao lưu JSON độc lập. Quyền workflows, bảo vệ main, repository công khai, captcha, PITR, staging và realtime hai phiên là nâng cấp vận hành để sau, không chặn biểu mẫu.
+- Pull request số 9 đã merge, commit main 03a567e4c1b290ecdd6124b445f243a8d82e914a.
+- Supabase project riêng LUMIEL có bảng lumiel_customer_requests và lumiel_customer_request_events, RLS bật. Khách chỉ gọi hàm submit_lumiel_customer_request, không đọc được bảng.
+- Chống spam: 3 yêu cầu mỗi giờ cùng thông tin liên lạc, 30 yêu cầu mỗi giờ toàn hệ thống.
+- Biểu mẫu production trả mã yêu cầu. Helper scripts/customer_requests.py phân loại phòng ban, tạo nhiệm vụ nội bộ, soạn nháp và chuyển chờ Tri duyệt.
+- Lịch lumiel-customer-request-check chạy mỗi 15 phút, chỉ xử lý trong khung 09:00 đến 21:30 giờ Asia/Kuala_Lumpur, báo chat chính khi có yêu cầu mới. Không tự gửi khách, báo giá hoặc nhận tiền.
+- Kiểm chứng 5 bước đạt: gửi thử nhận mã và trạng thái new, anon đọc bị 401, helper phân loại Phòng 03 NOVIEL tạo nhiệm vụ và nháp chờ Tri duyệt, lần gửi thứ tư cùng liên lạc bị 429, dữ liệu thử chuyển test_closed và nhiệm vụ thử stopped.
+- Cloudflare preview d93a1777.lumiel-6wf.pages.dev và production lumiel-6wf.pages.dev đã kiểm chứng biểu mẫu mới, trang chủ và /admin HTTP 200.
