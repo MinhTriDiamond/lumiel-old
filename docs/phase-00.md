@@ -26,3 +26,13 @@ Workflow Pages hiện chỉ triển khai khi push lên main hoặc codex.
 - `node scripts/staging-schema.mjs` xuất SQL theo thứ tự phụ thuộc, trong một giao dịch. Không sao chép Auth hoặc dữ liệu vận hành. Bỏ seed admin, giữ danh mục phòng ban và Agent. Kiểm tra trước khi dùng. Script từ chối khi có bảng hoặc view trong public hoặc có người dùng Auth.
 - `node scripts/staging-site.mjs` tạo thư mục mới dist/staging với STAGING_REF, STAGING_KEY (chỉ publishable) và STAGING_ORIGIN=https://staging.lumiel-6wf.pages.dev. Đây là alias dự kiến, chưa có deployment. Đối chiếu khóa với đúng dự án, kiểm tra CSP và không dùng workflow Production để xuất bản.
 - Chỉ thử bằng tài khoản mẫu được duyệt. Kiểm tra đăng nhập, MFA, quyền đọc, sự kiện, nhật ký, giới hạn gửi và xóa dữ liệu mẫu theo kế hoạch đã duyệt. Không dùng tài khoản thật hoặc bản sao dữ liệu khách hàng.
+
+## Cập nhật · Production 20261222010219
+
+Phần trên ghi lại kế hoạch trước phát hành. Minh Trí đã duyệt áp dụng trực tiếp Phase 00.
+Migration `lumiel_phase00_production_security` chạy trong giao dịch của Supabase, đặt lock_timeout 5 giây, yêu cầu Auth trống, chạy production-snapshot.sql rồi phần trong giao dịch phase00.sql. Không chạy lại hoặc nạp seed.
+Schema riêng lumiel_pre_phase00 lưu các hàng của 12 bảng, thông tin quyền, policy, hàm và view trước chuyển đổi. Đây là điểm đối chiếu trong cùng DB, không khôi phục được sự cố mất toàn bộ dự án. Xác minh backup bên ngoài vẫn còn mở.
+
+Trang /admin dùng mật khẩu và TOTP. Đăng ký không cấp quyền. Xác minh quyền sở hữu email ngoài luồng, UID, email xác nhận và TOTP đã xác thực trước khi liên kết bản ghi quản trị theo phê duyệt của Minh Trí. Không tự liên kết chỉ vì trùng email. Không lưu OTP, ảnh QR hay mật khẩu vào tài liệu. Nếu email chuyển hướng sai, cấu hình Site URL và danh sách redirect được duyệt trong Supabase Auth. Xác minh trên trình duyệt thật sau khi chủ tài khoản đăng ký.
+
+Nếu giao diện lỗi, khóa luồng ghi bị ảnh hưởng và sửa theo hướng tiến. Không phục hồi frontend cũ một cách độc lập vì nó thiếu MFA. Không tự cấp lại các quyền cũ. Đối chiếu bản sao, bảo toàn các hàng mới, diễn tập phục hồi trên bản cô lập và xin duyệt trước thao tác khôi phục.

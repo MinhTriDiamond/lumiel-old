@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 // In-memory only. Synthetic auth claims stand in for Supabase Auth.
 import {PGlite} from '@electric-sql/pglite';
 import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
@@ -19,7 +20,12 @@ await db.exec(`
   alter default privileges in schema public grant all on tables to anon,authenticated;
 `);
 const schema=stagingSchema();
-await db.exec('begin;'+schema+'commit;');
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const productionUpgrade=read('database/review/phase00.sql').split('begin;')[1].split('commit;')[0];
+assert.ok(schema.includes(productionUpgrade));
+await db.exec('begin;'+schema.replace(productionUpgrade,()=>read('database/review/production-snapshot.sql')+productionUpgrade)+'commit;');
+assert.equal(await scalar("select count(*) from lumiel_pre_phase00.lumiel_agents"),13);
+assert.equal(await scalar("select has_schema_privilege('anon','lumiel_pre_phase00','usage')"),false);
 assert.equal(await scalar('select count(*) from lumiel_admin_users'),0);
 await assert.rejects(db.exec(schema),/Staging must be empty/);
 await db.exec(`insert into auth.users values ('${admin}');

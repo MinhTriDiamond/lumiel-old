@@ -1,3 +1,4 @@
+if(location.hash.includes("access_token=")) history.replaceState(null,"",location.pathname);
 document.querySelectorAll("[data-lumiel-logo]").forEach(img=>{img.src=window.LUMIEL_LOGO_IMAGE;});
 const cfg=window.LUMIEL_CONFIG;
 let session=null;
@@ -59,43 +60,106 @@ async function signOut(){
   try{return (await fetch(cfg.supabaseUrl+"/auth/v1/logout?scope=local",options)).ok;}
   catch{return false;}
 }
+let mode="login";
+let factorPath="";
+function showStep(next){
+  mode=next;
+  const mfa=next==="mfa", signup=next==="signup";
+  $("credentials").disabled=$("credentials").hidden=mfa;
+  $("secondStep").disabled=$("secondStep").hidden=!mfa;
+  $("loginTitle").textContent=mfa?"Xác thực hai bước":signup?"Tạo tài khoản":"Đăng nhập";
+  $("continue").textContent=mfa?"Xác nhận":signup?"Đăng ký":"Tiếp tục";
+  $("switchMode").textContent=next==="login"?"Tạo tài khoản":"Quay lại đăng nhập";
+  $("password").autocomplete=signup?"new-password":"current-password";
+  $("password").minLength=signup?12:1;
+  $("password").value=$("otp").value="";
+  if(!mfa){
+    factorPath="";
+    $("enrollment").hidden=true;
+    $("manual").textContent="";
+    $("qr").removeAttribute("src");
+  }
+}
+function busy(value){
+  $("continue").disabled=$("switchMode").disabled=value;
+}
+async function resetLogin(message){
+  busy(true);
+  const revoked=await signOut();
+  showStep("login");
+  login.hidden=false;
+  $("authStatus").textContent=message+(revoked?"":" Chưa xác nhận thu hồi phiên trên máy chủ.");
+  busy(false);
+}
+$("switchMode").onclick=()=>{
+  if(mode==="mfa")return resetLogin("");
+  showStep(mode==="login"?"signup":"login");
+  $("authStatus").textContent=mode==="signup"?"Dùng mật khẩu riêng ít nhất 12 ký tự.":"";
+};
+async function startMfa(){
+  let factor=session.user.factors?.find(f=>f.factor_type==="totp"&&f.status==="verified");
+  if(!factor){
+    factor=await auth("factors",{factor_type:"totp",issuer:"LUMIEL"});
+    const {secret,qr_code}=factor.totp;
+    $("manual").textContent=secret;
+    $("qr").src=qr_code.startsWith("data:image/svg+xml")?qr_code:
+      "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr_code);
+    $("enrollment").hidden=false;
+  }
+  factorPath="factors/"+encodeURIComponent(factor.id);
+  showStep("mfa");
+  $("authStatus").textContent="Nhập mã gồm 6 chữ số trong vòng 5 phút.";
+  $("otp").focus();
+  expiryTimer=setTimeout(()=>resetLogin("Phiên xác thực đã hết hạn."),300000);
+}
 login.addEventListener("submit",async e=>{
   e.preventDefault();
-  if(!cfg||session)return;
-  for(const field of login.elements) field.disabled=true;
-  $("authStatus").textContent="Đang xác minh quyền quản trị…";
+  if(!cfg||$("continue").disabled)return;
+  busy(true);
+  $("authStatus").textContent="Đang xác minh…";
   try{
-    session=await auth("token?grant_type=password",{email:$("email").value,password:$("password").value});
-    const factor=session.user.factors?.find(f=>f.factor_type==="totp"&&f.status==="verified");
-    if(!factor)throw new Error("MFA");
-    const path="factors/"+encodeURIComponent(factor.id);
-    const challenge=await auth(path+"/challenge",{});
-    session=await auth(path+"/verify",{challenge_id:challenge.id,code:$("otp").value});
-    if(!session.access_token)throw new Error("Session");
+    if(mode!=="mfa"){
+      const credentials={email:$("email").value.trim(),password:$("password").value};
+      $("password").value="";
+      if(mode==="signup"){
+        const data=await auth("signup?redirect_to="+encodeURIComponent(location.origin+"/admin"),credentials);
+        if(data.access_token)session=data;
+        await resetLogin("Hãy kiểm tra email xác nhận nếu có, sau đó đăng nhập để thiết lập xác thực hai bước.");
+        return;
+      }
+      session=await auth("token?grant_type=password",credentials);
+      if(!session?.access_token)throw new Error("Session");
+      await startMfa();
+      return;
+    }
+    const active=session;
+    const challenge=await auth(factorPath+"/challenge",{});
+    if(active!==session)return;
+    const verified=await auth(factorPath+"/verify",{challenge_id:challenge.id,code:$("otp").value});
+    if(active!==session)return;
+    if(!verified.access_token)throw new Error("Session");
+    session=verified;
+    clearTimeout(expiryTimer);
+    showStep("login");
     const check=await fetch(cfg.supabaseUrl+"/rest/v1/rpc/lumiel_admin_ready",{method:"POST",headers:headers(),body:"{}"});
-    if(!check.ok||await check.json()!==true)throw new Error("Admin");
-    const seconds=Number(session.expires_in);
-    if(!Number.isFinite(seconds)||seconds<=0)throw new Error("Expired");
-    expiryTimer=setTimeout(()=>$("signOutBtn").click(),Math.min(seconds,1800)*1000);
+    if(!check.ok||await check.json()!==true){
+      await resetLogin("Không thể mở trang quản trị. Xác thực hai bước đã thành công, tài khoản cần được xác nhận quyền.");
+      return;
+    }
+    if(!(Number(session.expires_in)>0))throw new Error("Expired");
+    expiryTimer=setTimeout(()=>resetLogin("Phiên đăng nhập đã hết hạn."),Math.min(session.expires_in,1800)*1000);
     login.hidden=true;
-    login.style.display="none";
     await loadAdmin();
   }catch{
-    await signOut();
-    login.hidden=false;
-    login.style.display="";
-    $("authStatus").textContent="Không thể mở trang quản trị. Kiểm tra tài khoản, quyền và mã xác thực.";
-  }finally{
-    $("password").value=$("otp").value="";
-    for(const field of login.elements) field.disabled=false;
-  }
+    if(mode==="mfa"&&session){
+      $("otp").value="";
+      $("authStatus").textContent="Chưa xác minh được mã. Hãy thử mã mới hoặc quay lại đăng nhập.";
+    }else{
+      await resetLogin("Yêu cầu chưa thành công. Kiểm tra thông tin và email xác nhận rồi thử lại.");
+    }
+  }finally{busy(false);}
 });
-$("signOutBtn").addEventListener("click",async()=>{
-  const revoked=await signOut();
-  login.hidden=false;
-  login.style.display="";
-  $("authStatus").textContent=revoked?"Đã đăng xuất.":"Đã xóa phiên tại trình duyệt. Chưa xác nhận thu hồi phiên trên máy chủ.";
-});
+$("signOutBtn").onclick=()=>resetLogin("Đã đăng xuất khỏi trình duyệt.");
 const deptHeads={"01":"AURELION","02":"SOPHIEL","03":"NOVIEL","04":"ARCHIEL","05":"VERITIEL","06":"CLARIEL","07":"STELLARIA","08":"AMORIEL","09":"GUARDIEL","10":"VALORIEL","11":"ASCENDIEL","12":"ABUNDIEL","13":"COSMIA"};
 const deptNames={"01":"Văn phòng điều hành","02":"Nghiên cứu và Chiến lược","03":"Sản phẩm","04":"Kỹ thuật","05":"Chất lượng, Bảo mật và Tuân thủ","06":"Nội dung và Giáo dục","07":"Truyền thông và Thương hiệu","08":"Chăm sóc Thành viên","09":"Vận hành và Dữ liệu","10":"Tài chính và Kiểm chứng Giá trị","11":"Nhân sự và Đào tạo Agent","12":"Kinh doanh và Doanh thu","13":"Đối tác và Cộng đồng Quốc tế"};
 document.querySelectorAll(".dept-select,#inspectionRoom").forEach(sel=>{

@@ -24,7 +24,11 @@ def handle(route):
     requests.append(url.path)
     session = {"expires_in":3600,"access_token":"fixture","user":{"email":"fixture@example.invalid",
                "factors":[{"id":"sample","factor_type":"totp","status":"verified"}]}}
+    if admin:
+        session["user"]["factors"]=[]
     result = {
+        "/auth/v1/signup":{"id":"example"},
+        "/auth/v1/factors":{"id":"sample","totp":{"secret":"fixture","qr_code":"<svg xmlns='http://www.w3.org/2000/svg'/>"}},
         "/auth/v1/token":session, "/auth/v1/factors/sample/challenge":{"id":"test"},
         "/auth/v1/factors/sample/verify":session, "/rest/v1/rpc/lumiel_admin_ready":admin,
         "/rest/v1/lumiel_customer_leads":[{"name":"<b>Sample</b>","goal":"A & B"}],
@@ -48,16 +52,25 @@ with sync_playwright() as p:
     page.goto(preview+"/admin.html")
     assert page.locator("#email").is_disabled() and not requests
     page.goto(production+"/admin.html")
+    page.click("#switchMode")
+    page.fill("#email","fixture@example.invalid")
+    page.fill("#password","fixture-example")
+    page.click("#continue")
+    page.wait_for_selector("#authStatus:has-text('kiểm tra email')")
     for admin in (False,True):
         page.fill("#email","fixture@example.invalid")
         page.fill("#password","fixture")
+        page.click("#continue")
+        page.wait_for_selector("#otp")
+        assert page.is_visible("#enrollment")==admin
         page.fill("#otp","123456")
-        page.click("#authForm button")
+        page.click("#continue")
         if not admin:
             page.wait_for_selector("#authStatus:has-text('Không thể')")
             assert not any('/rest/v1/lumiel_' in path for path in requests)
             continue
         page.wait_for_selector("#leadsList strong")
+        assert page.text_content("#manual")==""
         assert page.inner_text("#leadsList strong")=="<b>Sample</b>"
         assert page.inner_text("#assignTasksList strong")=="<b>Demo</b>"
         page.click("#signOutBtn")
