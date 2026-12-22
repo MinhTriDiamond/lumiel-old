@@ -20,3 +20,12 @@ writeFileSync(join(output,'_headers'),headers);
 const config={supabaseUrl:backend,supabaseAnonKey:key};
 writeFileSync(join(output,'assets/config.js'),
   'window.LUMIEL_CONFIG = location.origin === '+JSON.stringify(origin)+' ? '+JSON.stringify(config)+' : null;\n');
+for(const page of ['index.html','admin.html']){
+  const path=join(output,page);
+  const html=readFileSync(path,'utf8')
+    .replace('<title>','<meta name="robots" content="noindex,nofollow"><title>[STAGING] ')
+    .replace('<body>','<body><aside class="stage-banner">LUMIEL STAGING · Chỉ dùng dữ liệu thử nghiệm</aside>');
+  writeFileSync(path,html);
+}
+const css=join(output,'assets/style.css');
+writeFileSync(css,readFileSync(css,'utf8')+'\n.stage-banner {text-align:center;background:#203b65;color:white;padding:7px;font-size:14px}\n');

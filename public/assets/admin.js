@@ -3,7 +3,7 @@ const cfg=window.LUMIEL_CONFIG;
 let session=null;
 let expiryTimer;
 const $=id=>document.getElementById(id);
-function headers(extra={}){return {apikey:cfg.supabaseAnonKey,"Content-Type":"application/json",...(session?{Authorization:`Bearer ${session.access_token}`}:{Authorization:`Bearer ${cfg.supabaseAnonKey}`}),...extra};}
+function headers(extra={}){return {apikey:cfg.supabaseAnonKey,"Content-Type":"application/json",...(session?{Authorization:`Bearer ${session.access_token}`}:{}),...extra};}
 async function auth(path,body){
   const res=await fetch(`${cfg.supabaseUrl}/auth/v1/${path}`,{method:"POST",headers:headers(),body:JSON.stringify(body)});
   const data=await res.json().catch(()=>({}));

@@ -196,7 +196,7 @@ async function submitLead(type,form){
     const cfg=window.LUMIEL_CONFIG;
     const res=await fetch(`${cfg.supabaseUrl}/rest/v1/lumiel_customer_leads`,{
       method:"POST",
-      headers:{apikey:cfg.supabaseAnonKey,Authorization:`Bearer ${cfg.supabaseAnonKey}`,"Content-Type":"application/json",Prefer:"return=minimal"},
+      headers:{apikey:cfg.supabaseAnonKey,"Content-Type":"application/json",Prefer:"return=minimal"},
       body:JSON.stringify(payload)
     });
     if(!res.ok) throw new Error(await res.text());
@@ -270,7 +270,7 @@ async function refreshPresence(){
     const cfg=window.LUMIEL_CONFIG;
     const now=new Date().toISOString();
     const url=`${cfg.supabaseUrl}/rest/v1/lumiel_agent_events_public?select=*&status=in.(scheduled,moving,active,waiting_approval,returning)&starts_at=lte.${encodeURIComponent(now)}&or=(ends_at.is.null,ends_at.gt.${encodeURIComponent(now)})&order=starts_at.desc`;
-    const res=await fetch(url,{headers:{apikey:cfg.supabaseAnonKey,Authorization:`Bearer ${cfg.supabaseAnonKey}`}});
+    const res=await fetch(url,{headers:{apikey:cfg.supabaseAnonKey}});
     const events=res.ok?await res.json():[];
     const byAgent={};
     events.forEach((e,i)=>{if(!byAgent[e.agent_name])byAgent[e.agent_name]={event:e,index:i};});
