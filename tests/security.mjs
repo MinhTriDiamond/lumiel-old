@@ -19,7 +19,7 @@ await db.exec(`
     $$select (auth.jwt()->>'sub')::uuid$$;
   alter default privileges in schema public grant all on tables to anon,authenticated;
 `);
-const schema=stagingSchema();
+const schema=stagingSchema()+readFileSync(new URL('../database/review/phase01.sql',import.meta.url),'utf8');
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const productionUpgrade=read('database/review/phase00.sql').split('begin;')[1].split('commit;')[0];
 assert.ok(schema.includes(productionUpgrade));
@@ -42,10 +42,34 @@ for(const [sub,aal,allowed] of [[admin,'aal1',false],[admin.slice(0,-1)+'2','aal
   await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub,aal})]);
   assert.equal(await scalar('select lumiel_admin_ready()'),allowed);
   assert.equal(await scalar('select count(*) from lumiel_customer_leads'),Number(allowed));
+  if(!allowed) await denied("select lumiel_transition(gen_random_uuid(),0,'approved')");
   if(!allowed) await denied("insert into lumiel_tasks(title) values ('Demo')");
 }
-await db.exec("insert into lumiel_tasks(title) values ('Demo')");
+const assign=(title,parent='null',dep='null')=>`insert into lumiel_tasks(title,primary_code,reviewer_code,expected_result,acceptance_criteria,parent_id,depends_on)
+ values ('${title}','01','05','report','verified',${parent},${dep})`;
+const idOf=name=>`(select id from lumiel_tasks where title='${name}')`;
+const move=(name,n,state,note='')=>db.exec(`select lumiel_transition(${idOf(name)},${n},'${state}','${note}')`);
+await db.exec(assign('Demo'));
 assert.equal(await scalar(`select count(*) from lumiel_audit_logs where actor_id='${admin}' and entity_type='lumiel_tasks'`),1);
+await denied("update lumiel_tasks set status='completed'");
+await db.exec(assign('Child',idOf('Demo')));
+await db.exec(assign('Next','null',idOf('Demo')));
+await move('Demo',0,'approved');
+await assert.rejects(move('Demo',0,'approved'),/stale/);
+await move('Demo',1,'working');
+await move('Next',0,'approved');
+await assert.rejects(move('Next',1,'working'),/dependency/);
+await assert.rejects(move('Demo',2,'completed','report'),/related/);
+await move('Child',0,'needs_revision','change');
+await move('Child',1,'waiting_approval','fixed');
+await move('Child',2,'approved');
+await move('Child',3,'working');
+await assert.rejects(move('Child',4,'completed'),/missing result/);
+await move('Child',4,'completed','done');
+await move('Demo',2,'completed','done');
+await move('Next',1,'working');
+assert.equal(await scalar("select count(*) from lumiel_approvals where decided_by is not null"),4);
+assert.equal(await scalar("select count(*) from lumiel_audit_logs where action='transition'"),10);
 for(const privilege of ['DELETE','UPDATE','INSERT','TRUNCATE']){
   assert.equal(await scalar(`select has_table_privilege('lumiel_audit_logs','${privilege}')`),false);
 }
@@ -66,7 +90,7 @@ const snapshot=await db.dumpDataDir();
 await db.close();
 const restored=new PGlite({loadDataDir:snapshot,extensions:{pgcrypto}});
 assert.equal((await restored.query('select count(*) n from lumiel_customer_leads')).rows[0].n,5);
-assert.equal((await restored.query('select count(*) n from lumiel_tasks')).rows[0].n,1);
+assert.equal((await restored.query('select count(*) n from lumiel_tasks')).rows[0].n,3);
 await restored.close();
 console.log('Intake quota and restore of synthetic snapshot passed');
 console.log('Local schema, role separation, MFA gate, lead intake and audit passed');

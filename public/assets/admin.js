@@ -21,10 +21,10 @@ function row(title,...lines){
 }
 async function loadTable(table,el,fields,render){
   const active=session;
-  const res=await fetch(cfg.supabaseUrl+"/rest/v1/"+table+"?select="+fields+"&order=created_at.desc&limit=30",{headers:headers()});
-  const data=await res.json().catch(()=>null);
+  const res=await fetch(cfg.supabaseUrl+"/rest/v1/"+table+"?select="+fields+"&order=created_at.desc&limit=30",{headers:headers()}).catch(()=>null);
+  const data=await res?.json().catch(()=>null);
   if(!active||active!==session)return;
-  if(!res.ok||!Array.isArray(data)){
+  if(!res?.ok||!Array.isArray(data)){
     el.textContent="Không thể đọc dữ liệu.";
     return;
   }
@@ -33,7 +33,7 @@ async function loadTable(table,el,fields,render){
 }
 async function loadAdmin(){
   $("adminPanel").hidden=false;
-  await Promise.all([
+  await Promise.allSettled([
     loadAssignTasks(),
     loadTable("lumiel_customer_leads",$("leadsList"),"name,lead_type,service,goal",r=>row(r.name,r.lead_type,r.service,r.goal)),
     loadTable("lumiel_customer_tasks",$("tasksList"),"customer_name,status,service",r=>row(r.customer_name,r.status,r.service)),
@@ -67,6 +67,7 @@ async function signOut(){
   $("adminPanel").hidden=true;
   document.querySelectorAll("#adminPanel .list").forEach(el=>el.replaceChildren());
   document.querySelectorAll("#adminPanel form").forEach(form=>form.reset());
+  clearDashboard();
   login.reset();
   if(!previous)return true;
   try{return (await fetch(cfg.supabaseUrl+"/auth/v1/logout?scope=local",options)).ok;}
@@ -182,7 +183,7 @@ document.querySelectorAll(".dept-select,#inspectionRoom").forEach(sel=>{
 if($("inspectionRoom"))$("inspectionRoom").value="06";
 async function insertRows(table,rows){
   const res=await fetch(`${cfg.supabaseUrl}/rest/v1/${table}`,{method:"POST",headers:headers({Prefer:"return=representation"}),body:JSON.stringify(rows)});
-  const data=await res.json().catch(()=>null);
+  const data=await res?.json().catch(()=>null);
   if(!res.ok)throw new Error((data&&(data.message||data.hint))||"Chưa ghi được dữ liệu, kiểm tra quyền quản trị");
   return data;
 }
@@ -220,62 +221,4 @@ handleEventForm("approvalForm",d=>[eventRow(d.dept,"TRI","approval_wait","waitin
 const deptChecks=$("deptChecks");
 if(deptChecks){
   deptChecks.innerHTML=Object.keys(deptHeads).map(c=>`<label><input type="checkbox" name="dept" value="${c}"> ${c} - ${deptNames[c]}</label>`).join("");
-}
-async function loadAssignTasks(){
-  const el=$("assignTasksList");if(!el||!session)return;
-  await loadTable("lumiel_tasks",el,"id,title,status,is_test,primary_code,reviewer_code,priority,budget_cap,cost_amount,expected_result",r=>{
-    const item=row(r.title,r.status+(r.is_test?" - KIỂM THỬ":""),
-      `Phòng chính ${r.primary_code||"-"}, kiểm tra ${r.reviewer_code||"-"}, ưu tiên ${r.priority}, ngân sách trần ${r.budget_cap??0} USD, chi phí ${r.cost_amount} USD`,r.expected_result);
-    const actions=document.createElement("div");
-    actions.className="task-actions";
-    for(const [action,label] of Object.entries({approved:"Tri duyệt",needs_revision:"Yêu cầu sửa",stopped:"Dừng việc",completed:"Hoàn thành"})){
-      const button=document.createElement("button");
-      button.className=action==="approved"?"button small":"button small ghost";
-      button.dataset.taskAction=action;
-      button.dataset.taskId=r.id;
-      button.textContent=label;
-      actions.append(button);
-    }
-    item.append(actions);
-    return item;
-  });
-  el.querySelectorAll("[data-task-action]").forEach(btn=>btn.addEventListener("click",async()=>{
-    const status=btn.dataset.taskAction,id=btn.dataset.taskId;
-    const res=await fetch(`${cfg.supabaseUrl}/rest/v1/lumiel_tasks?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:headers({Prefer:"return=representation"}),body:JSON.stringify({status,updated_at:new Date().toISOString()})});
-    const rows=await res.json().catch(()=>null);
-    if(!res.ok||!Array.isArray(rows)||rows.length!==1){
-      btn.textContent="Chưa xác nhận cập nhật";
-      return;
-    }
-    await loadAssignTasks();
-  }));
-}
-const assignForm=$("assignForm");
-if(assignForm){
-  assignForm.addEventListener("submit",async e=>{
-    e.preventDefault();
-    const status=assignForm.querySelector(".form-status");
-    if(!session){status.textContent="Tri đăng nhập quản trị trước đã ạ.";return;}
-    const d=Object.fromEntries(new FormData(assignForm).entries());
-    let codes=[...assignForm.querySelectorAll('input[name="dept"]:checked')].map(x=>x.value);
-    if(d.scope==="company")codes=Object.keys(deptHeads);
-    if(d.scope==="ceo")codes=["01"];
-    if(!codes.length)codes=[d.primary];
-    if(!codes.includes("01"))codes=["01",...codes];
-    status.textContent="CEO AURELION đang tiếp nhận việc...";
-    try{
-      const task=(await insertRows("lumiel_tasks",[{
-        title:d.title,detail:d.detail,scope:d.scope,department_codes:codes,
-        primary_code:d.primary,support_codes:codes.filter(c=>c!==d.primary&&c!==d.reviewer),
-        reviewer_code:d.reviewer,priority:d.priority,due_at:d.due_at?new Date(d.due_at).toISOString():null,
-        budget_cap:Number(d.budget_cap||0),approval_level:d.approval_level,allowed_data:d.allowed_data||null,
-        expected_result:d.expected_result||null,status:"waiting_approval",visibility:"private",created_by:session.user.email
-      }]))[0];
-      const publicTitle="Họp giao việc LUMIEL tại Phòng họp chung";
-      const rows=codes.map(c=>({...eventRow(c,"MEETING","meeting","meeting",publicTitle,"Chi tiết việc riêng tư trong lumiel_tasks",Number(d.minutes||20)),related_task_id:task.id}));
-      await insertRows("lumiel_agent_events",rows);
-      status.textContent="Đã tạo nhiệm vụ thật và triệu tập buổi họp. Trưởng phòng liên quan đang tới Phòng họp chung, nội dung việc của Tri giữ riêng tư.";
-      assignForm.reset();await loadAdmin();
-    }catch(err){status.textContent=err.message;}
-  });
 }
