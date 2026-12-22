@@ -36,9 +36,11 @@ def handle(route):
         "/auth/v1/factors/sample/verify":session, "/rest/v1/rpc/lumiel_admin_ready":admin,
         "/rest/v1/lumiel_customer_leads":[{"name":"<b>Sample</b>","goal":"A & B"}],
         "/rest/v1/lumiel_tasks":[{"id":"sample","title":"<b>Demo</b>","status":"waiting_approval","revision":0}],
-        "/rest/v1/lumiel_aurelion_plans":[{"id":"plan-sample","revision":0}] if route.request.method=="POST" else [],
-        "/rest/v1/lumiel_aurelion_plan_steps":[],
+        "/rest/v1/lumiel_aurelion_plans":[{"id":"plan-sample","revision":1,"title":"Kế hoạch mẫu","goal":"Nghiên cứu nâng cấp website LUMIEL","context":"","expected_result":"","constraints_text":"","priority":"normal","due_at":None,"estimated_cost_usd":0,"budget_cap_usd":0,"risk_summary":"","acceptance_criteria":"Báo cáo rõ ràng và có bằng chứng","status":"needs_revision","planning_source":"tri_manual","related_task_id":None,"approved_revision":None,"approved_snapshot":None,"is_test":True,"decision_note":"Bổ sung kiểm chứng"}],
+        "/rest/v1/lumiel_aurelion_plan_steps":[{"id":"step-sample","plan_id":"plan-sample","position":1,"title":"Nghiên cứu hiện trạng","detail":"Đọc dữ liệu công khai","agent_code":"02","agent_name":"SOPHIEL","support_codes":[],"reviewer_code":"05","acceptance_criteria":"Báo cáo có bằng chứng","estimated_cost_usd":0,"risk_text":"Không suy diễn"}],
         "/rest/v1/lumiel_aurelion_plan_decisions":[],
+        "/rest/v1/rpc/create_lumiel_aurelion_plan":{},
+        "/rest/v1/rpc/update_lumiel_aurelion_plan":{},
         "/rest/v1/rpc/decide_lumiel_aurelion_plan":{}
     }.get(url.path,[])
     route.fulfill(json=result)
@@ -122,9 +124,17 @@ with sync_playwright() as p:
         page.fill("#aurelionPlanForm [name=acceptance_criteria]","Báo cáo rõ ràng và có bằng chứng")
         page.click("#aurelionPlanForm button[type=submit]")
         page.wait_for_selector("#aurelionStatus:has-text('chưa gọi mô hình AI trả phí')")
-        assert writes[0][0]["planning_source"]=="tri_manual"
-        assert writes[1][0]["agent_name"]=="SOPHIEL" and writes[1][0]["reviewer_code"]=="05"
-        assert writes[2]["p_decision"]=="submitted"
+        assert writes[0]["p_plan"]["planning_source"]=="tri_manual"
+        assert writes[0]["p_steps"][0]["agent_name"]=="SOPHIEL" and writes[0]["p_steps"][0]["reviewer_code"]=="05"
+        assert writes[0]["p_submit"] is True and writes[0]["p_client_request_id"]
+        page.get_by_role("button",name="Chỉnh sửa và trình lại").click()
+        assert page.inner_text("#aurelionFormTitle")=="Chỉnh sửa kế hoạch AURELION"
+        assert "Nghiên cứu hiện trạng" in page.input_value("#aurelionPlanForm [name=steps]")
+        page.fill("#aurelionPlanForm [name=goal]","Nghiên cứu nâng cấp website LUMIEL sau khi sửa")
+        page.click("#aurelionPlanForm button[type=submit]")
+        page.wait_for_selector("#aurelionStatus:has-text('trình Tri duyệt lại')")
+        assert writes[1]["p_plan_id"]=="plan-sample" and writes[1]["p_revision"]==1
+        assert writes[1]["p_plan"]["goal"].endswith("sau khi sửa") and writes[1]["p_submit"] is True
         page.click('[data-view="work"]')
         page.on("dialog",lambda dialog:dialog.accept())
         for width in (1440,390):
@@ -138,12 +148,12 @@ with sync_playwright() as p:
             page.fill("#assignForm [name="+key+"]","Demo")
         page.click("#assignForm button")
         page.wait_for_selector("#workTitle:has-text('Hồ sơ')")
-        assert writes[3][0]["reviewer_code"]=="05" and writes[3][0]["primary_code"]=="01"
+        assert writes[2][0]["reviewer_code"]=="05" and writes[2][0]["primary_code"]=="01"
         page.click("#assignTasksList summary")
         page.click("#assignTasksList button:first-of-type")
         page.wait_for_selector("#assignTasksList details:not([open])")
-        assert writes[4]["p_status"]=="approved" and writes[4]["p_revision"]==0
-        assert len(writes)==5
+        assert writes[3]["p_status"]=="approved" and writes[3]["p_revision"]==0
+        assert len(writes)==4
         page.click("#signOutBtn")
         page.wait_for_selector("#authForm")
         assert not page.text_content("#assignTasksList")

@@ -76,14 +76,14 @@
           </div>
           <div class="aurelion-grid">
             <form id="aurelionPlanForm" class="form aurelion-card">
-              <h3>Giao mục tiêu cho AURELION</h3>
+              <h3 id="aurelionFormTitle">Giao mục tiêu cho AURELION</h3>
               <label>Tiêu đề kế hoạch<input name="title" required minlength="3" maxlength="240" placeholder="Ví dụ: Nghiên cứu nâng cấp website LUMIEL"></label>
               <label>Mục tiêu tự nhiên của Tri<textarea name="goal" rows="5" required maxlength="5000" placeholder="AURELION ơi, hãy nghiên cứu và đề xuất phương án nâng cấp website LUMIEL."></textarea></label>
               <label>Bối cảnh<textarea name="context" rows="3" maxlength="10000"></textarea></label>
               <label>Kết quả mong muốn<textarea name="expected_result" rows="3" maxlength="5000"></textarea></label>
               <label>Giới hạn và điều không được làm<textarea name="constraints_text" rows="3" maxlength="5000" placeholder="Ví dụ: Chỉ lập báo cáo, không tự sửa production, không chi tiền."></textarea></label>
               <label>Các bước thực hiện<textarea name="steps" rows="7" required placeholder="Mỗi dòng một bước: Tên bước | mã Agent 01-13 | tiêu chí nghiệm thu | chi phí USD | chi tiết | rủi ro"></textarea></label>
-              <small>Ví dụ: Nghiên cứu hiện trạng | 02 | Báo cáo có bằng chứng | 0 | Đọc dữ liệu công khai | Không suy diễn. Agent kiểm tra mặc định là VERITIEL, riêng bước của VERITIEL do AURELION kiểm tra.</small>
+              <small>Ví dụ: Nghiên cứu hiện trạng | 02 | Báo cáo có bằng chứng | 0 | Đọc dữ liệu công khai | Không suy diễn | 05. Cột cuối là mã Agent kiểm tra, có thể thêm cột mã Agent hỗ trợ cách nhau bằng dấu phẩy. Agent kiểm tra mặc định là VERITIEL, riêng bước của VERITIEL do AURELION kiểm tra.</small>
               <label>Tiêu chí nghiệm thu toàn kế hoạch<textarea name="acceptance_criteria" rows="3" required maxlength="5000"></textarea></label>
               <label>Rủi ro chính<textarea name="risk_summary" rows="3" maxlength="5000"></textarea></label>
               <label>Nguồn soạn cấu trúc<select name="planning_source"><option value="tri_manual">Tri soạn cấu trúc</option><option value="angel_claude_structured">Angel Muse soạn cấu trúc</option><option value="manual_template">Mẫu thủ công</option></select></label>
@@ -92,7 +92,8 @@
               <label>Ngân sách trần USD<input name="budget_cap_usd" type="number" min="0" step="0.01" value="0"></label>
               <label>Nhiệm vụ hiện có liên quan<select name="related_task_id" id="aurelionRelatedTask"><option value="">Không gắn nhiệm vụ hiện có</option></select></label>
               <label><input type="checkbox" name="is_test"> Đây là kế hoạch thử nghiệm</label>
-              <button class="button" type="submit">Lưu kế hoạch và trình Tri duyệt</button>
+              <button class="button" id="aurelionSubmit" type="submit">Lưu kế hoạch và trình Tri duyệt</button>
+              <button class="button ghost" id="aurelionCancelEdit" type="button" hidden>Hủy chỉnh sửa</button>
               <p id="aurelionStatus" class="form-status" role="status" aria-live="polite"></p>
             </form>
             <article class="aurelion-card">
@@ -209,6 +210,6 @@
 <script src="/assets/admin.js?v=phase02"></script>
 <script src="/assets/dashboard.js?v=phase02"></script>
 <script src="/assets/council.js?v=light-council-1"></script>
-<script src="/assets/aurelion-planning.js?v=phase03a-1"></script>
+<script src="/assets/aurelion-planning.js?v=phase03a-2"></script>
 </body>
 </html>

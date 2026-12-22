@@ -1,8 +1,8 @@
 (() => {
   const statusNames={draft:"Bản nháp",waiting_tri_approval:"Chờ Tri duyệt",approved:"Tri đã duyệt kế hoạch",needs_revision:"Cần chỉnh sửa",rejected:"Tri đã từ chối",test_closed:"Đã đóng thử nghiệm"};
   const sourceNames={tri_manual:"Tri soạn cấu trúc",angel_claude_structured:"Angel Muse soạn cấu trúc",manual_template:"Mẫu thủ công"};
-  const decisionNames={submitted:"Trình Tri duyệt",approved:"Tri duyệt",needs_revision:"Tri yêu cầu sửa",rejected:"Tri từ chối"};
-  let plans=[],steps=[],decisions=[],generation=0;
+  const decisionNames={submitted:"Trình Tri duyệt",revised:"Đã chỉnh sửa",approved:"Tri duyệt",needs_revision:"Tri yêu cầu sửa",rejected:"Tri từ chối"};
+  let plans=[],steps=[],decisions=[],generation=0,editingPlan=null,pendingRequest=null; const decisionRequests=new Map();
 
   function el(name,text,cls=""){
     const node=document.createElement(name);
@@ -38,20 +38,51 @@
       if(!deptHeads[code]) throw new Error("Bước "+(index+1)+" có mã Agent chưa đúng. Tri dùng mã 01 đến 13 ạ.");
       const cost=Number(parts[3]||0);
       if(!Number.isFinite(cost)||cost<0) throw new Error("Bước "+(index+1)+" có chi phí dự kiến chưa đúng.");
+      const reviewer=(parts[6]||(code==="05"?"01":"05")).padStart(2,"0");
+      if(!deptHeads[reviewer]||reviewer===code) throw new Error("Bước "+(index+1)+" cần Agent kiểm tra khác Agent phụ trách.");
+      const support=(parts[7]||"").split(",").map(value=>value.trim()).filter(Boolean).map(value=>value.padStart(2,"0"));
+      if(support.some(value=>!deptHeads[value])) throw new Error("Bước "+(index+1)+" có mã Agent hỗ trợ chưa đúng.");
       return {
         position:index+1,
         title:parts[0],
         detail:parts[4]||null,
         agent_code:code,
         agent_name:deptHeads[code],
-        support_codes:[],
-        reviewer_code:code==="05"?"01":"05",
+        support_codes:support,
+        reviewer_code:reviewer,
         acceptance_criteria:parts[2]||"Hoàn thành đúng mục tiêu bước và có bằng chứng kiểm chứng.",
         estimated_cost_usd:cost,
         risk_text:parts[5]||null,
         status:"proposed"
       };
     });
+  }
+
+  function serializeSteps(planSteps){
+    return planSteps.map(step=>[step.title,step.agent_code,step.acceptance_criteria,step.estimated_cost_usd,step.detail||"",step.risk_text||"",step.reviewer_code,(step.support_codes||[]).join(",")].join(" | ")).join("\n");
+  }
+  function setEditing(plan){
+    editingPlan=plan;
+    pendingRequest=null;
+    const form=$("aurelionPlanForm");
+    if(!form) return;
+    form.reset();
+    populateRelatedTasks();
+    if(plan){
+      const values={title:plan.title,goal:plan.goal,context:plan.context||"",expected_result:plan.expected_result||"",constraints_text:plan.constraints_text||"",steps:serializeSteps(steps.filter(step=>step.plan_id===plan.id).sort((a,b)=>a.position-b.position)),acceptance_criteria:plan.acceptance_criteria,risk_summary:plan.risk_summary||"",planning_source:plan.planning_source,priority:plan.priority,budget_cap_usd:plan.budget_cap_usd,related_task_id:plan.related_task_id||""};
+      for(const [name,value] of Object.entries(values)) if(form.elements[name]) form.elements[name].value=value;
+      if(plan.due_at) form.elements.due_at.value=new Date(plan.due_at).toISOString().slice(0,16);
+      form.elements.is_test.checked=Boolean(plan.is_test);
+      $("aurelionFormTitle").textContent="Chỉnh sửa kế hoạch AURELION";
+      $("aurelionSubmit").textContent="Lưu bản sửa và trình Tri duyệt lại";
+      $("aurelionCancelEdit").hidden=false;
+      $("aurelionStatus").textContent="Đang sửa: "+plan.title+". Lưu bản sửa sẽ tăng phiên bản và yêu cầu Tri duyệt lại, bản đã duyệt cũ vẫn được giữ để đối chiếu.";
+      form.scrollIntoView({behavior:"smooth",block:"start"});
+    }else{
+      $("aurelionFormTitle").textContent="Giao mục tiêu cho AURELION";
+      $("aurelionSubmit").textContent="Lưu kế hoạch và trình Tri duyệt";
+      $("aurelionCancelEdit").hidden=true;
+    }
   }
   function renderPlans(){
     populateRelatedTasks();
@@ -69,6 +100,7 @@
         el("span",plan.due_at?"Hạn: "+dateText(plan.due_at):"Chưa đặt hạn","aurelion-chip")
       );
       if(plan.is_test) meta.append(el("span","Thử nghiệm","aurelion-chip"));
+      if(plan.approved_snapshot) meta.append(el("span","Đã giữ bản duyệt phiên bản "+plan.approved_revision,"aurelion-chip"));
       card.append(meta);
       for(const [label,value] of [["Mục tiêu",plan.goal],["Bối cảnh",plan.context],["Kết quả mong muốn",plan.expected_result],["Giới hạn",plan.constraints_text],["Rủi ro",plan.risk_summary],["Tiêu chí nghiệm thu",plan.acceptance_criteria],["Ghi chú quyết định",plan.decision_note]]){
         if(value) card.append(el("p",label+": "+value,"aurelion-text"));
@@ -92,6 +124,14 @@
         for(const item of history){
           card.append(el("p",(decisionNames[item.decision]||item.decision)+" · "+dateText(item.created_at)+(item.note?" · "+item.note:""),"aurelion-text"));
         }
+      }
+      if(plan.status!=="test_closed"){
+        const editActions=el("div","","aurelion-actions");
+        const editButton=el("button",plan.status==="needs_revision"?"Chỉnh sửa và trình lại":"Chỉnh sửa kế hoạch","button small ghost");
+        editButton.type="button";
+        editButton.onclick=()=>setEditing(plan);
+        editActions.append(editButton);
+        card.append(editActions);
       }
       if(["draft","needs_revision","waiting_tri_approval"].includes(plan.status)){
         const note=el("textarea","","aurelion-note");
@@ -126,6 +166,8 @@
     if(!confirm("Xác nhận quyết định kế hoạch: "+plan.title+"?")) return;
     button.disabled=true;
     try{
+      const requestKey=JSON.stringify([plan.id,plan.revision,decision,note||null]);
+      if(!decisionRequests.has(requestKey)) decisionRequests.set(requestKey,crypto.randomUUID());
       await planFetch("rpc/decide_lumiel_aurelion_plan",{
         method:"POST",
         body:JSON.stringify({
@@ -133,9 +175,10 @@
           p_revision:plan.revision,
           p_decision:decision,
           p_note:note||null,
-          p_client_request_id:crypto.randomUUID()
+          p_client_request_id:decisionRequests.get(requestKey)
         })
       });
+      decisionRequests.delete(requestKey);
       status.textContent=decision==="approved"
         ? "Tri đã duyệt kế hoạch. Hệ thống chưa tự chạy việc thật, chưa phân công production và chưa chi tiền."
         : "Đã ghi quyết định và nhật ký kiểm toán.";
@@ -164,11 +207,14 @@
   }
   function clearAurelionPlans(){
     generation++;
-    plans=[]; steps=[]; decisions=[];
+    plans=[]; steps=[]; decisions=[]; editingPlan=null; pendingRequest=null; decisionRequests.clear();
     $("aurelionPlanList")?.replaceChildren();
     const badge=$("aurelionPending"); if(badge) badge.textContent="";
     const status=$("aurelionStatus"); if(status) status.textContent="";
     $("aurelionPlanForm")?.reset();
+    if($("aurelionFormTitle")) $("aurelionFormTitle").textContent="Giao mục tiêu cho AURELION";
+    if($("aurelionSubmit")) $("aurelionSubmit").textContent="Lưu kế hoạch và trình Tri duyệt";
+    if($("aurelionCancelEdit")) $("aurelionCancelEdit").hidden=true;
   }
   const form=$("aurelionPlanForm");
   if(form){
@@ -186,52 +232,64 @@
       status.textContent="Đang lưu kế hoạch có cấu trúc...";
       try{
         const estimated=parsedSteps.reduce((sum,step)=>sum+step.estimated_cost_usd,0);
-        const created=await planFetch("lumiel_aurelion_plans",{
-          method:"POST",headers:{Prefer:"return=representation"},
-          body:JSON.stringify([{
-            client_request_id:crypto.randomUUID(),
-            title:String(data.get("title")||"").trim(),
-            goal:String(data.get("goal")||"").trim(),
-            context:String(data.get("context")||"").trim()||null,
-            expected_result:String(data.get("expected_result")||"").trim()||null,
-            constraints_text:String(data.get("constraints_text")||"").trim()||null,
-            priority:String(data.get("priority")||"normal"),
-            due_at:data.get("due_at")?new Date(data.get("due_at")).toISOString():null,
-            estimated_cost_usd:estimated,
-            budget_cap_usd:Number(data.get("budget_cap_usd")||0),
-            risk_summary:String(data.get("risk_summary")||"").trim()||null,
-            acceptance_criteria:String(data.get("acceptance_criteria")||"").trim(),
-            status:"draft",
-            planning_source:String(data.get("planning_source")||"tri_manual"),
-            related_task_id:data.get("related_task_id")||null,
-            is_test:data.get("is_test")==="on",
-            created_by:session.user.id,
-            created_by_email:session.user.email
-          }])
-        });
-        const plan=created[0];
-        await planFetch("lumiel_aurelion_plan_steps",{
-          method:"POST",headers:{Prefer:"return=representation"},
-          body:JSON.stringify(parsedSteps.map(step=>({...step,plan_id:plan.id})))
-        });
-        await planFetch("rpc/decide_lumiel_aurelion_plan",{
-          method:"POST",
-          body:JSON.stringify({
-            p_plan_id:plan.id,
-            p_revision:plan.revision,
-            p_decision:"submitted",
-            p_note:"Kế hoạch Phase 03A trình Tri duyệt. Chưa gọi mô hình AI trả phí.",
-            p_client_request_id:crypto.randomUUID()
-          })
-        });
+        const planPayload={
+          title:String(data.get("title")||"").trim(),
+          goal:String(data.get("goal")||"").trim(),
+          context:String(data.get("context")||"").trim()||null,
+          expected_result:String(data.get("expected_result")||"").trim()||null,
+          constraints_text:String(data.get("constraints_text")||"").trim()||null,
+          priority:String(data.get("priority")||"normal"),
+          due_at:data.get("due_at")?new Date(data.get("due_at")).toISOString():null,
+          estimated_cost_usd:estimated,
+          budget_cap_usd:Number(data.get("budget_cap_usd")||0),
+          risk_summary:String(data.get("risk_summary")||"").trim()||null,
+          acceptance_criteria:String(data.get("acceptance_criteria")||"").trim(),
+          planning_source:String(data.get("planning_source")||"tri_manual"),
+          related_task_id:data.get("related_task_id")||null,
+          is_test:data.get("is_test")==="on"
+        };
+        if(estimated>planPayload.budget_cap_usd) throw new Error("Chi phí dự kiến đang vượt ngân sách trần. Tri tăng ngân sách trần hoặc giảm chi phí các bước ạ.");
+        const payloadText=JSON.stringify([editingPlan?.id||null,editingPlan?.revision??null,planPayload,parsedSteps]);
+        if(!pendingRequest||pendingRequest.payloadText!==payloadText){
+          pendingRequest={payloadText,clientRequestId:crypto.randomUUID()};
+        }
+        if(editingPlan){
+          await planFetch("rpc/update_lumiel_aurelion_plan",{
+            method:"POST",
+            body:JSON.stringify({
+              p_plan_id:editingPlan.id,
+              p_revision:editingPlan.revision,
+              p_client_request_id:pendingRequest.clientRequestId,
+              p_plan:planPayload,
+              p_steps:parsedSteps,
+              p_submit:true
+            })
+          });
+        }else{
+          await planFetch("rpc/create_lumiel_aurelion_plan",{
+            method:"POST",
+            body:JSON.stringify({
+              p_client_request_id:pendingRequest.clientRequestId,
+              p_plan:planPayload,
+              p_steps:parsedSteps,
+              p_submit:true
+            })
+          });
+        }
+        pendingRequest=null;
+        const wasEditing=Boolean(editingPlan);
+        setEditing(null);
         form.reset();
-        status.textContent="Đã lưu kế hoạch và trình Tri duyệt. Phase 03A chưa gọi mô hình AI trả phí, chưa tự chạy việc thật.";
+        status.textContent=wasEditing
+          ? "Đã lưu bản sửa trong một giao dịch và trình Tri duyệt lại. Bản đã duyệt cũ vẫn được giữ nguyên để đối chiếu."
+          : "Đã lưu kế hoạch và trình Tri duyệt trong một giao dịch. Phase 03A chưa gọi mô hình AI trả phí, chưa tự chạy việc thật.";
         await loadAurelionPlans();
       }catch(error){
-        status.textContent=error.message+" Nếu chưa rõ kết quả, Tri làm mới danh sách trước khi gửi lại để tránh trùng.";
+        status.textContent=error.message+" Nếu mất kết nối, Tri bấm gửi lại cùng nội dung, hệ thống dùng lại mã yêu cầu để tránh trùng.";
       }finally{submit.disabled=false;}
     });
   }
+  $("aurelionCancelEdit")?.addEventListener("click",()=>{setEditing(null);$("aurelionPlanForm")?.reset();$("aurelionStatus").textContent="Đã hủy chỉnh sửa, kế hoạch gốc không thay đổi.";});
   window.loadAurelionPlans=loadAurelionPlans;
   window.clearAurelionPlans=clearAurelionPlans;
 })();
