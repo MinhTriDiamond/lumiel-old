@@ -36,6 +36,7 @@ async function loadAdmin(background=false){
   $("adminPanel").hidden=false;
   await Promise.allSettled([
     loadAssignTasks(background===true),
+    window.loadCouncil?.(),
     loadTable("lumiel_customer_leads",$("leadsList"),"name,lead_type,service,goal",r=>row(r.name,r.lead_type,r.service,r.goal)),
     loadTable("lumiel_customer_tasks",$("tasksList"),"customer_name,status,service",r=>row(r.customer_name,r.status,r.service)),
     loadTable("lumiel_approvals",$("approvalsList"),"title,status,detail",r=>row(r.title,r.status,r.detail)),
@@ -71,6 +72,7 @@ async function signOut(){
   document.querySelectorAll("#adminPanel .list").forEach(el=>el.replaceChildren());
   document.querySelectorAll("#adminPanel form").forEach(form=>form.reset());
   clearDashboard();
+  window.clearCouncil?.();
   login.reset();
   if(!previous)return true;
   try{return (await fetch(cfg.supabaseUrl+"/auth/v1/logout?scope=local",options)).ok;}
