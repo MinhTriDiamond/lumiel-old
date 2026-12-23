@@ -1,5 +1,4 @@
 if(location.hash.includes("access_token=")) history.replaceState(null,"",location.pathname);
-document.querySelectorAll("[data-lumiel-logo]").forEach(img=>{img.src=window.LUMIEL_LOGO_IMAGE;});
 const cfg=window.LUMIEL_CONFIG;
 let session=null;
 let stopAdminSync;
