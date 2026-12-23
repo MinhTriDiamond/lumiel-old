@@ -36,11 +36,11 @@ async function loadAdmin(background=false){
   await Promise.allSettled([
     loadAssignTasks(background===true),
     window.loadCouncil?.(),
-    loadTable("lumiel_customer_requests",$("customerRequestsList"),"request_code,customer_name,contact_type,contact_value,need_type,content,status,department_code,draft_reply,created_at",r=>row(r.request_code+" - "+r.customer_name,r.status,r.need_type,r.contact_type+": "+r.contact_value,r.content,r.department_code?window.lumielLegacyDisplay(r.department_code):"Chưa phân loại",r.draft_reply?"Nháp: "+r.draft_reply:"Chưa có nháp")),
+    loadTable("lumiel_customer_requests",$("customerRequestsList"),"request_code,customer_name,contact_type,contact_value,need_type,content,status,department_code,draft_reply,created_at",r=>row(r.request_code+" - "+r.customer_name,"Ghi nhận lúc "+new Date(r.created_at).toLocaleString("vi-VN"),r.status,r.need_type,r.contact_type+": "+r.contact_value,r.content,r.department_code?window.lumielLegacyDisplay(r.department_code):"Chưa phân loại",r.draft_reply?"Nháp: "+r.draft_reply:"Chưa có nháp")),
     loadTable("lumiel_customer_leads",$("leadsList"),"name,lead_type,service,goal",r=>row(r.name,r.lead_type,r.service,r.goal)),
     loadTable("lumiel_customer_tasks",$("tasksList"),"customer_name,status,service",r=>row(r.customer_name,r.status,r.service)),
     loadTable("lumiel_approvals",$("approvalsList"),"title,status,detail",r=>row(r.title,r.status,r.detail)),
-    loadTable("lumiel_agent_events",$("eventsList"),"agent_name,presence_status,status,title_public,from_room,to_room",r=>row("LUMIEL",r.presence_status,r.status,r.title_public,r.from_room+" đến "+r.to_room)),
+    loadTable("lumiel_agent_events",$("eventsList"),"agent_name,presence_status,status,title_public,from_room,to_room,created_at",r=>row("Bản ghi lịch sử · hiển thị V2.3: LUMIEL","Ghi nhận lúc "+new Date(r.created_at).toLocaleString("vi-VN"),r.presence_status,r.status,r.title_public,r.from_room+" đến "+r.to_room)),
     loadTable("lumiel_memories",$("memoriesList"),"title,content",r=>row(r.title,r.content))
   ]);
 }
@@ -59,7 +59,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 if(!cfg){
   for(const field of login.elements) field.disabled=true;
-  $("authStatus").textContent="Đăng nhập đã tắt trên bản xem trước.";
+  $("authStatus").textContent="Bản xem trước không kết nối production. Đăng nhập đã tắt và không ghi dữ liệu.";
 }
 async function signOut(){
   const options={method:"POST",headers:headers()};

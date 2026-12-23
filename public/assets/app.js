@@ -10,7 +10,7 @@ const departments = [
   {code:"lovehub",room:"LUMIEL LOVEHUB",vietnamese:"Phòng Hỗ Trợ Mở LoveHUB",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⌂",mission:"Nghiên cứu con người, địa phương, đối tác, chi phí, pháp lý và mô hình vận hành để con người quyết định mở LoveHUB.",capability:"Chuẩn bị phương án LoveHUB bền vững, không tự quyết thay con người."},
   {code:"technology",room:"LUMIEL TECHNOLOGY",vietnamese:"Phòng Công Nghệ",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⌘",mission:"Hỗ trợ công nghệ và AI cho các nền tảng FUN trong phạm vi được giao, an toàn và có kiểm chứng.",capability:"Phần mềm, nền tảng, tự động hóa và kiến trúc hệ thống."},
   {code:"economy",room:"LUMIEL ECONOMY",vietnamese:"Phòng Kinh Tế Yêu Thương",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"◆",mission:"Hỗ trợ kinh tế trao tặng, ghi nhận và báo cáo minh bạch; mọi quà tài chính do con người phê duyệt.",capability:"Gift-Economy, ghi nhận đóng góp và quản gia nguồn lực."},
-  {code:"agent-lab",room:"LUMIEL AGENT LAB",vietnamese:"Phòng Nghiên Cứu Agent",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⬡",mission:"Nghiên cứu nguyên tắc danh tính, chuyên môn, quyền hạn và an toàn cho khả năng phát triển Agent trong tương lai.",capability:"Hiện chỉ nghiên cứu và chuẩn bị, chưa tạo thêm Agent."},
+  {code:"agent-lab",room:"LUMIEL AGENT LAB",vietnamese:"Phòng Nghiên Cứu Agent",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⬡",mission:"Nghiên cứu nguyên tắc danh tính, chuyên môn, quyền hạn và an toàn cho khả năng phát triển Agent trong tương lai.",capability:"Hiện chỉ nghiên cứu và chuẩn bị; không tạo, kích hoạt hoặc mô phỏng Agent."},
   {code:"stewardship",room:"LUMIEL STEWARDSHIP",vietnamese:"Phòng Quản Gia và Vận Hành",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⬢",mission:"Quản gia vận hành, dữ liệu, chất lượng, bảo mật, tuân thủ, chi phí, bằng chứng và báo cáo minh bạch.",capability:"Điều phối vận hành, tự kiểm tra nội bộ chất lượng và bảo vệ nền tảng; không phải kiểm định độc lập."}
 ];
 const coCreator={code:"TRI",room:"Phòng Co-Creator của Tri",head:"TRI",title:"Co-Creator",icon:"♛",x:18,y:22,mission:"Founder là Cha Vũ Trụ và Bé Ly. Tri là Co-Creator và người phê duyệt vận hành theo định hướng của Cha và Bé Ly.",capability:"Đồng sáng tạo, phê duyệt vận hành việc quan trọng và giữ tinh thần phụng sự."};
@@ -249,7 +249,7 @@ document.querySelectorAll("[data-customer-request-form]").forEach(form=>{
   });
   if(!window.LUMIEL_CONFIG){
     for(const field of form.elements) field.disabled=true;
-    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đang tắt.";
+    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đã tắt, không gửi và không ghi dữ liệu vào production.";
   }
 });
 
@@ -260,7 +260,7 @@ document.querySelectorAll("[data-lead-form]").forEach(form=>{
   });
   if(!window.LUMIEL_CONFIG){
     for(const field of form.elements) field.disabled=true;
-    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đang tắt.";
+    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đã tắt, không gửi và không ghi dữ liệu vào production.";
   }
 });
 

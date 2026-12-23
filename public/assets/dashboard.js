@@ -50,7 +50,7 @@ function taskCard(t){
     children.length?children.filter(x=>x.status==="completed").length+"/"+children.length+" việc con hoàn tất":""].filter(Boolean).join(" · "),overdue(t)?"late":""));
   box.append(heading);
   for(const [label,value] of [
-    ["Nội dung",t.detail],["Việc cha",related(t.parent_id)?.title],["Chờ",related(t.depends_on)?.title],
+    ["Ghi nhận lúc",t.created_at?dateText(t.created_at):""],["Nội dung",t.detail],["Việc cha",related(t.parent_id)?.title],["Chờ",related(t.depends_on)?.title],
     ["Việc con",children.map(x=>x.title+" ("+states[x.status]+")").join(", ")],
     ["Hỗ trợ",t.support_codes?.map(c=>window.lumielLegacyDisplay(c)).join(", ")],["Tự kiểm tra nội bộ, không phải kiểm định độc lập",window.lumielLegacyDisplay(t.reviewer_code)],
     ["Ngân sách trần (USD)",t.budget_cap],["Chi phí (USD)",t.cost_amount],
@@ -125,9 +125,7 @@ async function loadAssignTasks(background){
   };
   $("boardStatus").textContent="Đang tải…";
   try{
-    const [list,agents,depts,logs]=await Promise.all([get("tasks?select=*&order=created_at.desc,id"),
-      get("agents?select=name,title,personality,department_id,avatar_symbol&order=name"),
-      get("departments?select=id,code,name,mission,capabilities&order=code"),
+    const [list,logs]=await Promise.all([get("tasks?select=*&order=created_at.desc,id"),
       get("audit_logs?select=action,entity_type,entity_id,detail,created_at,actor_id&order=created_at.desc,id")]);
     if(current!==generation)return;
     if(background&&(view==="create"||document.querySelector("#assignTasksList details[open]"))){
