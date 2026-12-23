@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "test": "node security.mjs && node council.mjs && node customer-requests.mjs",
+    "test": "node security.mjs && node council.mjs && node customer-requests.mjs && node aurelion-planning.mjs",
     "bundle": "esbuild realtime-client.js --bundle --minify --outfile=../public/assets/realtime-client.js"
   },
   "devDependencies": {
