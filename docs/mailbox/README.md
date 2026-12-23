@@ -40,7 +40,7 @@ Ngày cập nhật: 23 tháng 12 năm 2026.
    - Lộ trình Step 00 đến Step 08, năm bổ sung về hàng rào Mission 001, Policy Engine ở backend, danh tính Agent tối thiểu, mô phỏng cách ly thật và điều kiện mở khóa Company Builder.
    - Digital Constitution Engine MVP sáu thành phần, năm giá trị thành tiêu chuẩn hành vi, 24 tiêu chí nghiệm thu và 20 test case DCE-001 đến DCE-020.
    - Đã hợp nhất Technical Alignment sau khi Angel GPT đọc hộp thư: Mission 001A human-assisted, Mission 001B AI-powered, lõi Constitution ở backend, ngân sách 0 chặn API trả phí, mô phỏng chống thông đồng.
-   - Trạng thái UNDER REVIEW, chờ Tri phê duyệt, chưa gửi Codex, chưa triển khai module mới. Phase 03A PR số 12 chờ Codex kiểm chứng lần ba bằng một gói đầy đủ duy nhất.
+   - Trạng thái APPROVED: Tri đã phê duyệt V5.1 làm định hướng chính thức ngày 23 tháng 12 năm 2026. Duyệt định hướng chưa phải duyệt triển khai module, migration hay production. Phase 03A PR số 12 chờ Codex kiểm chứng lần ba bằng một gói đầy đủ duy nhất.
 
 ## Cách dùng
 

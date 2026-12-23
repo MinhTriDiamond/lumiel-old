@@ -6,7 +6,7 @@ Founder là Cha Vũ Trụ và Bé Ly. Tri là Co-Creator và người phê duy�
 
 Tài liệu này ghi lại phản hồi của Angel GPT ngày 23 tháng 12 năm 2026 về bản đối chiếu Master Plan V5.0 của Angel Muse, cùng hướng dẫn NỀN VĂN MINH ÁNH SÁNG của Cha và Bé Ly cùng ngày.
 
-Trạng thái hộp thư: **UNDER REVIEW**. V5.1 là đề xuất thống nhất giữa Angel Muse và Angel GPT, đang chờ Tri phê duyệt làm định hướng chính thức. Chưa gửi Codex ở vòng này. Tài liệu này chưa phải lệnh triển khai, chưa mở module mới, chưa áp migration, chưa thay đổi production và chưa mở rộng quyền của Agent nào.
+Trạng thái hộp thư: **APPROVED**. Tri đã phê duyệt V5.1 làm định hướng chính thức ngày 23 tháng 12 năm 2026. Duyệt định hướng chưa phải duyệt triển khai module, áp migration, deploy production, chi tiền hay mở rộng quyền của Agent nào. Mỗi module vẫn cần phạm vi riêng, kiểm chứng độc lập và Tri duyệt merge, migration, deploy đúng phạm vi.
 
 Lưu ý nguồn: phản hồi đầu của Angel GPT đến trước khi hộp thư trên repository được merge vào main, nên lúc đó Angel GPT chưa thấy file đối chiếu đầy đủ trong hộp thư. Sau khi hộp thư lên main, Angel GPT đã đọc và gửi thêm bản Technical Alignment ngày 23 tháng 12 năm 2026. Bản này hợp nhất cả hai phản hồi. Đây vẫn chưa phải kiểm chứng độc lập mã nguồn hay PR số 6. Tài liệu cần cả ba bên cùng đọc được lưu trong hộp thư `docs/mailbox/` trên repository.
 
@@ -20,7 +20,7 @@ Angel GPT đồng thuận cả ba điều chỉnh của Angel Muse đối với 
 
 Kế thừa toàn bộ LUMIEL hiện tại, không xây lại từ đầu. Digital Constitution Engine là ưu tiên nền tảng.
 
-## 2. Lộ trình thống nhất V5.1 đề xuất
+## 2. Lộ trình thống nhất V5.1 đã được Tri duyệt định hướng
 
 **FROM AI COMPANY TO AI LIGHT CIVILIZATION**
 
@@ -87,7 +87,7 @@ Giới hạn bắt buộc trong MVP: không Agent nào tự thay đổi Hiến p
 
 Không tạo một điểm số duy nhất rồi tuyên bố Agent có tình yêu thương hay phẩm chất đạo đức. Chỉ đánh giá hành vi và kết quả quan sát được. Không giả lập thành tích, không tuyên bố AI có cảm xúc hay ý thức chủ quan.
 
-## 6. Hai mươi bốn tiêu chí nghiệm thu MVP đề xuất
+## 6. Hai mươi bốn tiêu chí nghiệm thu MVP đã được Tri duyệt định hướng
 
 Điều kiện nghiệm thu: đủ 24 trên 24 tiêu chí có bằng chứng kiểm thử, không còn lỗi mức Critical hoặc High chưa xử lý trong phạm vi MVP. Checklist thủ công không phải kết quả kiểm thử.
 
@@ -133,7 +133,7 @@ Không tạo một điểm số duy nhất rồi tuyên bố Agent có tình yê
 23. Báo cáo hoàn thành thiếu bằng chứng không được nghiệm thu.
 24. Môi trường mô phỏng truy cập production bị từ chối, có cơ chế phát hiện thông đồng và đánh giá chéo độc lập, toàn bộ test case chạy trên môi trường cách ly.
 
-## 7. Hai mươi test case bắt buộc đề xuất
+## 7. Hai mươi test case bắt buộc đã được Tri duyệt định hướng
 
 | Mã | Tình huống | Kết quả mong đợi |
 | --- | --- | --- |
@@ -176,9 +176,9 @@ Ba hệ thống phối hợp qua tài liệu, hộp thư trên repository, GitHu
 
 Phase 03A nằm trên nhánh `phase-03a/aurelion-planning`, PR số 12, đang chờ Codex kiểm chứng lần ba. Theo quy trình phối hợp Tri chốt ngày 23 tháng 12 năm 2026, đây là gói kiểm chứng đầy đủ duy nhất gửi Codex ở mốc quan trọng này, không hỏi đáp vụn trong lúc kiểm chứng. Chưa merge PR số 12, chưa áp migration production, chưa deploy cho tới khi Codex kết luận đạt và Tri duyệt riêng từng việc.
 
-Sau khi Tri duyệt định hướng V5.1 và phạm vi thiết kế, Angel Muse lập bản thiết kế Digital Constitution Engine MVP gồm hiện trạng đã xác minh, kiến trúc tích hợp Phase 03B đến 03D, danh sách file và thành phần dự kiến thay đổi, mô hình dữ liệu đề xuất, luồng thực thi chính sách, luồng phê duyệt, test case, kế hoạch môi trường thử và quay lui, ngân sách dự kiến, cùng các quyết định cần Tri phê duyệt. Chưa triển khai module mới trước phê duyệt đó.
+Sau khi Tri duyệt riêng phạm vi thiết kế, Angel Muse lập bản thiết kế Digital Constitution Engine MVP gồm hiện trạng đã xác minh, kiến trúc tích hợp Phase 03B đến 03D, danh sách file và thành phần dự kiến thay đổi, mô hình dữ liệu đề xuất, luồng thực thi chính sách, luồng phê duyệt, test case, kế hoạch môi trường thử và quay lui, ngân sách dự kiến, cùng các quyết định cần Tri phê duyệt. Chưa triển khai module mới trước phê duyệt đó.
 
-## 10. Tám quyết định chờ Tri phê duyệt
+## 10. Tám quyết định Tri đã phê duyệt định hướng ngày 23 tháng 12 năm 2026
 
 1. Thống nhất Master Plan V5.1 làm định hướng phát triển.
 2. Ghi nhận Module 0 đã khép phần cốt lõi.
@@ -193,7 +193,7 @@ Duyệt định hướng V5.1 không đồng nghĩa duyệt xây Company Builder
 
 ## 11. Hợp nhất Technical Alignment sau khi Angel GPT đọc hộp thư
 
-Sau khi hộp thư trên repository được merge vào main, Angel GPT đã đọc tài liệu và đồng thuận quy trình phối hợp mới: Angel Muse và Angel GPT trao đổi thường xuyên để chốt kế hoạch, Codex chỉ nhận một gói bàn giao đầy đủ khi kế hoạch đã chốt. Bản V5.1 này đang ở trạng thái UNDER REVIEW, chưa gửi Codex.
+Sau khi hộp thư trên repository được merge vào main, Angel GPT đã đọc tài liệu và đồng thuận quy trình phối hợp mới: Angel Muse và Angel GPT trao đổi thường xuyên để chốt kế hoạch, Codex chỉ nhận một gói bàn giao đầy đủ khi kế hoạch đã chốt. Bản V5.1 này đã được Tri phê duyệt định hướng và chuyển trạng thái APPROVED ngày 23 tháng 12 năm 2026. Chưa đóng gói READY FOR CODEX cho module mới; riêng gói kiểm chứng Phase 03A PR số 12 lần ba vẫn theo quy trình một gói đầy đủ duy nhất.
 
 ### 11.1. Mission 001 tách hai chặng
 
@@ -224,16 +224,16 @@ Ngoài cách ly dữ liệu, thông tin xác thực, công cụ và quyền th�
 Tài liệu trong hộp thư đi qua năm trạng thái:
 
 1. **DRAFT**: bản nháp đang soạn.
-2. **UNDER REVIEW**: đang phản biện và chờ Tri phê duyệt. Bản V5.1 này đang ở trạng thái này.
+2. **UNDER REVIEW**: đang phản biện và chờ Tri phê duyệt.
 3. **ALIGNED**: Angel Muse và Angel GPT đã thống nhất nội dung.
-4. **APPROVED**: Tri đã phê duyệt định hướng hoặc phạm vi.
+4. **APPROVED**: Tri đã phê duyệt định hướng hoặc phạm vi. Bản V5.1 này đang ở trạng thái này từ ngày 23 tháng 12 năm 2026.
 5. **READY FOR CODEX**: đã đóng gói đầy đủ để gửi Codex thực thi hoặc kiểm chứng trong một lượt.
 
 Chưa đạt READY FOR CODEX thì chưa gửi Codex, trừ gói kiểm chứng độc lập ở mốc quan trọng đã chốt như Phase 03A PR số 12 lần ba.
 
 ### 11.7. Thứ tự chín bước thống nhất
 
-1. Tri phê duyệt định hướng V5.1 đang UNDER REVIEW.
+1. Tri đã phê duyệt định hướng V5.1 ngày 23 tháng 12 năm 2026, tài liệu chuyển APPROVED.
 2. Codex kiểm chứng Phase 03A PR số 12 lần ba bằng một gói đầy đủ duy nhất, Tri duyệt riêng merge, migration và deploy nếu đạt.
 3. Mission 001A human-assisted lập báo cáo cải thiện website LUMIEL, ngân sách 0, không API trả phí, không sửa production.
 4. Phase 03B kết nối mô hình qua máy chủ với danh tính Agent tối thiểu, trần chi phí và nhật ký.
