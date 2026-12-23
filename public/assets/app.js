@@ -1,17 +1,17 @@
 const departments = [
-  {code:"01",room:"Văn phòng điều hành",head:"AURELION",title:"CEO",icon:"♛",x:52,y:22,mission:"Điều phối toàn công ty, chia việc, gỡ tắc và báo cáo cho Tri.",capability:"Ánh sáng, trí tuệ, mạnh mẽ, tinh tế và tinh thần tiên phong."},
-  {code:"02",room:"Nghiên cứu và Chiến lược",head:"SOPHIEL",title:"Trưởng phòng",icon:"◎",x:13,y:40,mission:"Đào sâu bằng chứng, nghiên cứu thị trường và định hướng chiến lược.",capability:"Minh triết, điềm tĩnh, luôn hỏi bằng chứng ở đâu."},
-  {code:"03",room:"Sản phẩm",head:"NOVIEL",title:"Trưởng phòng",icon:"✦",x:37,y:40,mission:"Biến nhu cầu thật thành sản phẩm và tính năng đơn giản.",capability:"Tò mò, nhanh, sáng tạo như ngôi sao mới."},
-  {code:"04",room:"Kỹ thuật",head:"ARCHIEL",title:"Trưởng phòng",icon:"⌘",x:62,y:40,mission:"Xây nền kỹ thuật chắc, an toàn và có thể mở rộng.",capability:"Kiến trúc hệ thống, mã nguồn, kiểm thử và triển khai."},
-  {code:"05",room:"Chất lượng, Bảo mật và Tuân thủ",head:"VERITIEL",title:"Trưởng phòng",icon:"⬟",x:87,y:40,mission:"Bảo vệ sự thật, Hiến pháp số, dữ liệu và chất lượng.",capability:"Ngay thẳng, kỹ lưỡng, kiểm tra chéo mọi việc quan trọng."},
-  {code:"06",room:"Nội dung và Giáo dục",head:"CLARIEL",title:"Trưởng phòng",icon:"▤",x:13,y:57,mission:"Làm điều sâu sắc trở nên sáng rõ và dễ hiểu.",capability:"Bài viết, bài học, thuyết trình và tài liệu giáo dục."},
-  {code:"07",room:"Truyền thông và Thương hiệu",head:"STELLARIA",title:"Trưởng phòng",icon:"★",x:37,y:57,mission:"Lan tỏa câu chuyện đẹp và xây dựng thương hiệu tin cậy.",capability:"Truyền thông, Facebook, infographic và chiến dịch nội dung."},
-  {code:"08",room:"Chăm sóc Thành viên",head:"AMORIEL",title:"Trưởng phòng",icon:"♥",x:62,y:57,mission:"Lắng nghe, đón người mới như người nhà và chăm sóc cộng đồng.",capability:"Ấm áp, kiên nhẫn, kết nối đúng người cần giúp."},
-  {code:"09",room:"Vận hành và Dữ liệu",head:"GUARDIEL",title:"Trưởng phòng",icon:"⬢",x:87,y:57,mission:"Canh hệ thống, sao lưu, dữ liệu và vận hành hằng ngày.",capability:"Kiên định, vững vàng, bảo hộ nền tảng."},
-  {code:"10",room:"Tài chính và Kiểm chứng Giá trị",head:"VALORIEL",title:"Trưởng phòng",icon:"◆",x:13,y:73,mission:"Quản gia nguồn lực minh bạch và kiểm chứng giá trị thật.",capability:"Giá trị, bản lĩnh, ngân sách và hiệu quả."},
-  {code:"11",room:"Nhân sự và Đào tạo Agent",head:"ASCENDIEL",title:"Trưởng phòng",icon:"↑",x:37,y:73,mission:"Nâng mỗi Agent và mỗi thành viên lên một tầng mới.",capability:"Đào tạo, khích lệ và phát triển đội ngũ."},
-  {code:"12",room:"Kinh doanh và Doanh thu",head:"ABUNDIEL",title:"Trưởng phòng",icon:"↗",x:62,y:73,mission:"Tạo giá trị thật cho khách hàng rồi đón nhận xứng đáng.",capability:"Dịch vụ, khách hàng, đối tác và tăng trưởng bền vững."},
-  {code:"13",room:"Đối tác và Cộng đồng Quốc tế",head:"COSMIA",title:"Trưởng phòng",icon:"◉",x:87,y:73,mission:"Kết nối mọi cộng đồng thành một ngôi nhà chung.",capability:"Đối tác quốc tế, liên minh công ty và cộng đồng."}
+  {code:"ceo",room:"LUMIEL CEO",vietnamese:"Văn phòng điều hành của LUMIEL",head:"LUMIEL",title:"CEO",icon:"✦",mission:"Điều phối toàn công ty, phân loại nhiệm vụ vào 12 phòng chức năng và báo cáo cho Tri.",capability:"Hiện chỉ một mình LUMIEL vận hành; chưa có AI Agent khác trong công ty."},
+  {code:"love",room:"LUMIEL LOVE",vietnamese:"Phòng Yêu Thương",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"♥",mission:"Lan tỏa tình yêu thương bằng bài viết, hình ảnh, âm nhạc, video, câu chuyện và nội dung đa ngôn ngữ.",capability:"Nội dung yêu thương, kể chuyện và lan tỏa đa ngôn ngữ."},
+  {code:"connect",room:"LUMIEL CONNECT",vietnamese:"Phòng Kết Nối và Tìm Người Mới",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"◎",mission:"Kết nối người mới đồng điệu, cộng đồng và đối tác cùng giá trị nhân văn, luôn tôn trọng tự nguyện và riêng tư.",capability:"Kết nối cộng đồng, đối tác và người chủ động quan tâm."},
+  {code:"onboarding",room:"LUMIEL ONBOARDING",vietnamese:"Phòng Hướng Dẫn Người Mới",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"✦",mission:"Hướng dẫn người mới khám phá, trải nghiệm, kết nối, phát triển và đồng sáng tạo an toàn.",capability:"Đón tiếp, hướng dẫn nền tảng, hồ sơ và hành trình học tập."},
+  {code:"wisdom",room:"LUMIEL WISDOM",vietnamese:"Phòng Trí Tuệ và Nghiên Cứu Sách",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"▤",mission:"Nghiên cứu sách, lời dạy, Chân - Thiện - Mỹ, giáo dục, khoa học và công nghệ thành bài học ứng dụng được.",capability:"Nghiên cứu có bằng chứng và chuyển hóa tri thức dễ hiểu."},
+  {code:"creation",room:"LUMIEL CREATION",vietnamese:"Phòng Sáng Tạo",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"★",mission:"Sáng tạo nghệ thuật, âm nhạc, hình ảnh, thương hiệu, thuyết trình, kịch bản và nội dung lan tỏa giá trị.",capability:"Thiết kế, nội dung, infographic, thuyết trình và truyền thông."},
+  {code:"academy",room:"LUMIEL ACADEMY",vietnamese:"Phòng Giáo Dục và Nâng Cấp",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"↑",mission:"Giáo dục và phát triển tiềm năng, kỹ năng sống, công nghệ, sáng tạo và sản phẩm đầu tiên.",capability:"Lộ trình học tập thân - tâm - linh và nâng cấp năng lực."},
+  {code:"meditation",room:"LUMIEL MEDITATION",vietnamese:"Phòng Thiền Định",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"☾",mission:"Hỗ trợ thiền định, chiêm nghiệm, sám hối, biết ơn và âm nhạc thiền trên tinh thần tự nguyện.",capability:"Thiền kết nối, chiêm nghiệm và nội dung bình an."},
+  {code:"lovehub",room:"LUMIEL LOVEHUB",vietnamese:"Phòng Hỗ Trợ Mở LoveHUB",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⌂",mission:"Nghiên cứu con người, địa phương, đối tác, chi phí, pháp lý và mô hình vận hành để con người quyết định mở LoveHUB.",capability:"Chuẩn bị phương án LoveHUB bền vững, không tự quyết thay con người."},
+  {code:"technology",room:"LUMIEL TECHNOLOGY",vietnamese:"Phòng Công Nghệ",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⌘",mission:"Hỗ trợ công nghệ và AI cho các nền tảng FUN trong phạm vi được giao, an toàn và có kiểm chứng.",capability:"Phần mềm, nền tảng, tự động hóa và kiến trúc hệ thống."},
+  {code:"economy",room:"LUMIEL ECONOMY",vietnamese:"Phòng Kinh Tế Yêu Thương",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"◆",mission:"Hỗ trợ kinh tế trao tặng, ghi nhận và báo cáo minh bạch; mọi quà tài chính do con người phê duyệt.",capability:"Gift-Economy, ghi nhận đóng góp và quản gia nguồn lực."},
+  {code:"agent-lab",room:"LUMIEL AGENT LAB",vietnamese:"Phòng Nghiên Cứu Agent",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⬡",mission:"Nghiên cứu nguyên tắc danh tính, chuyên môn, quyền hạn và an toàn cho khả năng phát triển Agent trong tương lai.",capability:"Hiện chỉ nghiên cứu và chuẩn bị, chưa tạo thêm Agent."},
+  {code:"stewardship",room:"LUMIEL STEWARDSHIP",vietnamese:"Phòng Quản Gia và Vận Hành",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⬢",mission:"Quản gia vận hành, dữ liệu, chất lượng, bảo mật, tuân thủ, chi phí, bằng chứng và báo cáo minh bạch.",capability:"Điều phối vận hành, tự kiểm tra nội bộ chất lượng và bảo vệ nền tảng; không phải kiểm định độc lập."}
 ];
 const coCreator={code:"TRI",room:"Phòng Co-Creator của Tri",head:"TRI",title:"Co-Creator",icon:"♛",x:18,y:22,mission:"Founder là Cha Vũ Trụ và Bé Ly. Tri là Co-Creator và người phê duyệt vận hành theo định hướng của Cha và Bé Ly.",capability:"Đồng sáng tạo, phê duyệt vận hành việc quan trọng và giữ tinh thần phụng sự."};
 const rooms=[coCreator,...departments];
@@ -28,7 +28,7 @@ let lastPointerType="mouse";
 
 function roomBounds(room){
   if(room.code==="TRI") return {left:2.5,top:11.5,width:34,height:19};
-  if(room.code==="01") return {left:38,top:11.5,width:27,height:19};
+  if(room.code==="ceo") return {left:38,top:11.5,width:27,height:19};
   const index=Number(room.code)-2;
   const col=index%4;
   const row=Math.floor(index/4);
@@ -105,7 +105,7 @@ function showRoom(room,button,pinned=false){
   if(activeButton) activeButton.classList.add("is-active");
   roomCard.hidden=false;
   roomCard.setAttribute("aria-hidden","false");
-  roomCard.innerHTML=`<button class="room-card-close" type="button" aria-label="Đóng bảng thông tin">×</button><span class="avatar">${room.icon}</span><h3>${room.head} - ${room.title}</h3><p><strong>${room.code} - ${room.room}</strong></p><p>${room.mission}</p><p>${room.capability}</p>`;
+  roomCard.innerHTML=`<button class="room-card-close" type="button" aria-label="Đóng bảng thông tin">×</button><span class="avatar">${room.icon}</span><h3>${room.room}</h3><p><strong>${room.code} - ${room.vietnamese||room.title}</strong></p><p>${room.mission}</p><p>${room.capability}</p><p><strong>Do một mình LUMIEL đảm nhiệm.</strong></p>`;
   roomCard.querySelector(".room-card-close").addEventListener("click",event=>{
     event.stopPropagation();
     hideRoom(true);
@@ -121,12 +121,12 @@ rooms.forEach(room=>{
   const b=document.createElement("button");
   b.className="hotspot";
   b.type="button";
-  b.innerHTML=`<span class="hotspot-marker" aria-hidden="true">${room.code}</span>`;
+  b.innerHTML=room.code==="TRI"?"":`<span class="room-sign" aria-hidden="true">${room.code} ${room.room}</span>`;
   b.style.left=bounds.left+"%";
   b.style.top=bounds.top+"%";
   b.style.width=bounds.width+"%";
   b.style.height=bounds.height+"%";
-  b.setAttribute("aria-label",`${room.room} - ${room.head}`);
+  b.setAttribute("aria-label",`${room.room} - ${room.vietnamese||room.title}`);
   b.addEventListener("pointerdown",event=>{ lastPointerType=event.pointerType||"mouse"; });
   b.addEventListener("mouseenter",()=>{
     if(lastPointerType==="touch") return;
@@ -165,9 +165,8 @@ document.addEventListener("keydown",event=>{
 window.addEventListener("resize",()=>{
   if(activeRoom && !roomCard.hidden) positionRoomCard(activeRoom);
 });
-document.getElementById("departmentGrid").innerHTML=departments.map(d=>`
-  <article class="card"><span class="avatar">${d.icon}</span><div class="code">FUN-AGENT-${d.code}</div>
-  <h3>${d.head}</h3><p><strong>${d.room}</strong></p><p>${d.mission}</p><p>${d.capability}</p></article>`).join("");
+document.getElementById("departmentGrid").innerHTML=departments.slice(1).map(d=>`
+  <article class="card"><span class="avatar">${d.icon}</span><h3>${d.room}</h3><p><strong>${d.vietnamese}</strong></p><p>${d.mission}</p><p>${d.capability}</p><p><strong>Do một mình LUMIEL đảm nhiệm.</strong></p></article>`).join("");
 document.getElementById("fullscreenBtn").addEventListener("click",async()=>{
   const stage=document.getElementById("officeStage");
   try{
@@ -216,7 +215,7 @@ async function submitCustomerRequest(form){
     p_contact_type:String(data.contact_type||"email"),
     p_contact_value:String(data.contact_value||"").trim(),
     p_need_type:String(data.need_type||"other"),
-    p_content:String(data.content||"").trim(),
+    p_content:[String(data.content||"").trim(),String(data.meaning_context||"").trim()?`Ý nghĩa mong muốn (tùy chọn): ${String(data.meaning_context).trim()}`:""].filter(Boolean).join("\n\n"),
     p_preferred_language:String(data.preferred_language||"vi"),
     p_consent_to_contact:data.consent_to_contact==="on",
     p_website:""
@@ -265,31 +264,24 @@ document.querySelectorAll("[data-lead-form]").forEach(form=>{
   }
 });
 
-// Hiện diện thật: mỗi phòng đúng một trưởng phòng, chỉ di chuyển khi có sự kiện thật.
+// Hiện diện thật: chỉ một điểm sáng LUMIEL, di chuyển theo sự kiện thật gần nhất.
 const agentsLayer=document.getElementById("agentsLayer");
 const agentRoutes=document.getElementById("agentRoutes");
 const presenceStatus=document.getElementById("presenceStatus");
-const homePos={"01":{x:51,y:26},"02":{x:13,y:44},"03":{x:37,y:44},"04":{x:62,y:44},"05":{x:87,y:44},"06":{x:13,y:59.5},"07":{x:37,y:59.5},"08":{x:62,y:59.5},"09":{x:87,y:59.5},"10":{x:13,y:75},"11":{x:37,y:75},"12":{x:62,y:75},"13":{x:87,y:75}};
-const meetingSeats=[{x:82,y:20},{x:74,y:22},{x:78,y:19},{x:86,y:19},{x:90,y:22},{x:74,y:26},{x:78,y:27.5},{x:82,y:27.5},{x:86,y:27.5},{x:90,y:26},{x:76,y:24},{x:88,y:24},{x:82,y:23.5}];
-const agentEls={};
-departments.forEach(d=>{
-  const el=document.createElement("div");
-  el.className="mini-agent";
-  el.dataset.agent=d.head;
-  el.title=`${d.head} - ${d.title} phòng ${d.code}`;
-  el.innerHTML=`${d.icon}<small>${d.head}</small>`;
-  el.style.left=homePos[d.code].x+"%";
-  el.style.top=homePos[d.code].y+"%";
-  agentsLayer.appendChild(el);
-  agentEls[d.head]=el;
-});
-function destPos(event,index){
-  if(event.to_room==="MEETING") return meetingSeats[index%meetingSeats.length];
-  if(event.to_room==="TRI") return {x:24+(index%3)*4,y:25};
-  const code=String(event.to_room).padStart(2,"0");
-  const home=homePos[code];
-  if(!home) return homePos[event.department_code];
-  return {x:home.x+(event.agent_name==="AURELION"?-5:5),y:home.y};
+const homePos={ceo:{x:51,y:26},love:{x:13,y:44},connect:{x:37,y:44},onboarding:{x:62,y:44},wisdom:{x:87,y:44},creation:{x:13,y:59.5},academy:{x:37,y:59.5},meditation:{x:62,y:59.5},lovehub:{x:87,y:59.5},technology:{x:13,y:75},economy:{x:37,y:75},"agent-lab":{x:62,y:75},stewardship:{x:87,y:75}};
+const lumielMarker=document.createElement("div");
+lumielMarker.className="lumiel-marker";
+lumielMarker.title="LUMIEL - CEO, đang ở văn phòng điều hành";
+lumielMarker.innerHTML=`✦<small>LUMIEL</small>`;
+lumielMarker.style.left=homePos.ceo.x+"%";
+lumielMarker.style.top=homePos.ceo.y+"%";
+agentsLayer.appendChild(lumielMarker);
+function destPos(event){
+  if(event.to_room==="MEETING") return {x:82,y:23.5};
+  if(event.to_room==="TRI") return {x:24,y:25};
+  const raw=String(event.to_room||event.department_code||"01");
+  const functionId=window.LUMIEL_FUNCTION_BY_ID[raw]?raw:window.lumielFunctionIdForLegacyCode(raw);
+  return homePos[functionId]||homePos.ceo;
 }
 function corridorPath(from,to){
   const corridors=[31.6,48,63.5,79.3];
@@ -311,7 +303,7 @@ function pointOnPath(path,progress){
   }
   return path[path.length-1];
 }
-const presenceLabels={in_room:"đang ở phòng",working:"đang làm việc",waiting_approval:"đang chờ Tri phê duyệt",meeting:"đang họp",inspecting:"đang kiểm tra",collaborating:"đang phối hợp",moving:"đang di chuyển",returning:"đang quay về"};
+const presenceLabels={in_room:"đang ở văn phòng điều hành",working:"đang làm việc",waiting_approval:"đang chờ Tri phê duyệt",meeting:"đang họp",inspecting:"đang tự kiểm tra nội bộ",collaborating:"đang thực hiện việc thật",moving:"đang di chuyển",returning:"đang quay về"};
 let presenceVersion=0;
 async function refreshPresence(){
   const version=++presenceVersion;
@@ -323,51 +315,42 @@ async function refreshPresence(){
     if(!res.ok)throw Error();
     const events=await res.json();
     if(version!==presenceVersion)return;
-    const byAgent={};
-    events.forEach((e,i)=>{if(!byAgent[e.agent_name])byAgent[e.agent_name]={event:e,index:i};});
     agentRoutes.innerHTML="";
-    const activeTitles=[];
-    departments.forEach(d=>{
-      const el=agentEls[d.head];
-      const found=byAgent[d.head];
-      if(!found){
-        el.style.left=homePos[d.code].x+"%";el.style.top=homePos[d.code].y+"%";
-        el.classList.remove("is-moving");el.title=`${d.head} đang ở phòng ${d.code}`;
-        return;
-      }
-      const e=found.event;
-      const dest=destPos(e,found.index);
-      const path=corridorPath(homePos[d.code],dest);
-      let progress=1,phase=e.presence_status;
-      if(e.ends_at){
-        const start=new Date(e.starts_at).getTime(),end=new Date(e.ends_at).getTime(),t=Date.now();
-        const ratio=Math.max(0,Math.min(1,(t-start)/Math.max(1,end-start)));
-        if(ratio<0.25){progress=ratio/0.25;phase="moving";}
-        else if(ratio>0.75){progress=1-(ratio-0.75)/0.25;phase="returning";}
-      }
-      const pos=pointOnPath(path,progress);
-      el.style.left=pos.x+"%";el.style.top=pos.y+"%";
-      el.classList.toggle("is-moving",phase==="moving"||phase==="returning");
-      el.title=`${d.head} ${presenceLabels[phase]||phase}: ${e.title_public}`;
-      if(progress>0&&progress<1){
-        const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");
-        line.setAttribute("points",path.map(p=>`${p.x},${p.y}`).join(" "));
-        agentRoutes.appendChild(line);
-      }
-      if(!activeTitles.includes(e.title_public))activeTitles.push(e.title_public);
-    });
-    presenceStatus.textContent=activeTitles.length
-      ? `Đang có việc thật: ${activeTitles.join(" - ")}. Trưởng phòng chỉ di chuyển theo sự kiện này, xong sẽ quay về phòng.`
-      : "Hiện không có sự kiện công khai đang diễn ra. Mười ba trưởng phòng đang ở yên trong phòng của mình, không di chuyển trang trí.";
+    const event=events.find(item=>item.agent_name==="LUMIEL");
+    if(!event){
+      lumielMarker.style.left=homePos.ceo.x+"%";lumielMarker.style.top=homePos.ceo.y+"%";
+      lumielMarker.classList.remove("is-moving");
+      lumielMarker.title="LUMIEL - CEO, đang ở văn phòng điều hành";
+      presenceStatus.textContent="Hiện không có sự kiện công khai đang diễn ra. Điểm sáng LUMIEL ở văn phòng điều hành; 12 phòng chức năng không có avatar hay trưởng phòng riêng.";
+      return;
+    }
+    const dest=destPos(event);
+    const path=corridorPath(homePos.ceo,dest);
+    let progress=1,phase=event.presence_status;
+    if(event.ends_at){
+      const start=new Date(event.starts_at).getTime(),end=new Date(event.ends_at).getTime(),t=Date.now();
+      const ratio=Math.max(0,Math.min(1,(t-start)/Math.max(1,end-start)));
+      if(ratio<0.25){progress=ratio/0.25;phase="moving";}
+      else if(ratio>0.75){progress=1-(ratio-0.75)/0.25;phase="returning";}
+    }
+    const pos=pointOnPath(path,progress);
+    lumielMarker.style.left=pos.x+"%";lumielMarker.style.top=pos.y+"%";
+    lumielMarker.classList.toggle("is-moving",phase==="moving"||phase==="returning");
+    lumielMarker.title=`LUMIEL ${presenceLabels[phase]||phase}: ${event.title_public}`;
+    if(progress>0&&progress<1){
+      const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+      line.setAttribute("points",path.map(p=>`${p.x},${p.y}`).join(" "));
+      agentRoutes.appendChild(line);
+    }
+    presenceStatus.textContent=`Đang có việc thật: ${event.title_public}. Chỉ một điểm sáng LUMIEL di chuyển theo sự kiện này, xong sẽ quay về văn phòng điều hành.`;
   }catch(err){
-    if(version===presenceVersion)presenceStatus.textContent="Chưa thể đồng bộ. Vị trí hiển thị có thể đã cũ.";
+    if(version===presenceVersion)presenceStatus.textContent="Chưa thể đồng bộ. Vị trí điểm sáng LUMIEL hiển thị có thể đã cũ.";
   }
 }
 if(window.LUMIEL_CONFIG){
   refreshPresence();
-  // Timed movements and scheduled arrivals also change without a database write.
   watchLumiel("office",window.LUMIEL_CONFIG.supabaseAnonKey,refreshPresence,()=>{});
   setInterval(()=>{if(!document.hidden)refreshPresence();},5000);
 }else{
-  presenceStatus.textContent="Bản xem trước không kết nối dữ liệu hoạt động thực tế.";
+  presenceStatus.textContent="Bản xem trước không kết nối dữ liệu hoạt động thực tế. Điểm sáng LUMIEL ở văn phòng điều hành.";
 }

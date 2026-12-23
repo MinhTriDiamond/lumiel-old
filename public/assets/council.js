@@ -1,6 +1,6 @@
 
 (() => {
-  const memberNames={tri:"Tri",angel_claude:"Angel Muse",angel_gpt:"Angel GPT",codex:"Codex",aurelion:"AURELION"};
+  const memberNames={tri:"Tri",angel_claude:"Angel Muse",angel_gpt:"Angel GPT",codex:"Codex",aurelion:"LUMIEL CEO"};
   const statusNames={unread:"chưa nhận",acknowledged:"đã nhận",working:"đang xử lý",replied:"đã trả lời",needs_approval:"cần Tri phê duyệt",completed:"hoàn thành"};
   const messageStatusNames={open:"Đang mở",needs_approval:"Cần Tri phê duyệt",closed:"Đã đóng",test_closed:"Đã đóng thử nghiệm"};
   const priorityNames={low:"Thấp",normal:"Bình thường",high:"Cao",urgent:"Khẩn cấp thật sự"};

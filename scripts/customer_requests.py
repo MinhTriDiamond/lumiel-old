@@ -2,7 +2,7 @@
 """Kiểm tra và chuẩn bị xử lý yêu cầu khách LUMIEL.
 
 Không tự gửi cho khách, không báo giá, không nhận tiền. Mỗi yêu cầu mới được
-phân loại phòng ban, tạo một nhiệm vụ nội bộ chờ Tri duyệt và soạn nháp trả lời.
+phân loại phòng chức năng, tạo một nhiệm vụ nội bộ chờ Tri duyệt và soạn nháp trả lời.
 """
 from __future__ import annotations
 
@@ -18,23 +18,23 @@ from supabase_lumiel_api import BASE, call  # noqa: E402
 
 REF = "jiyfllpjnnuesznwdvgq"
 DEPARTMENTS = {
-    "facebook_care": ("07", "STELLARIA", "Truyền thông và Thương hiệu"),
-    "content_media": ("06", "CLARIEL", "Nội dung và Giáo dục"),
-    "infographic": ("06", "CLARIEL", "Nội dung và Giáo dục"),
-    "presentation": ("06", "CLARIEL", "Nội dung và Giáo dục"),
-    "ai_agent": ("03", "NOVIEL", "Sản phẩm"),
-    "platform_operations": ("09", "GUARDIEL", "Vận hành và Dữ liệu"),
-    "member_care": ("08", "AMORIEL", "Chăm sóc Thành viên"),
-    "other": ("08", "AMORIEL", "Chăm sóc Thành viên"),
+    "facebook_care": ("07", "LUMIEL", "LUMIEL CREATION - Phòng Sáng Tạo"),
+    "content_media": ("07", "LUMIEL", "LUMIEL CREATION - Phòng Sáng Tạo"),
+    "infographic": ("07", "LUMIEL", "LUMIEL CREATION - Phòng Sáng Tạo"),
+    "presentation": ("07", "LUMIEL", "LUMIEL CREATION - Phòng Sáng Tạo"),
+    "ai_agent": ("11", "LUMIEL", "LUMIEL AGENT LAB - Phòng Nghiên Cứu Agent"),
+    "platform_operations": ("04", "LUMIEL", "LUMIEL TECHNOLOGY - Phòng Công Nghệ"),
+    "member_care": ("08", "LUMIEL", "LUMIEL ONBOARDING - Phòng Hướng Dẫn Người Mới"),
+    "other": ("09", "LUMIEL", "LUMIEL STEWARDSHIP - Phòng Quản Gia và Vận Hành"),
 }
 NEED_LABELS = {
     "facebook_care": "chăm sóc Facebook",
     "content_media": "nội dung và truyền thông",
     "infographic": "infographic",
     "presentation": "thuyết trình",
-    "ai_agent": "AI Agent",
+    "ai_agent": "nghiên cứu Agent",
     "platform_operations": "vận hành platform",
-    "member_care": "chăm sóc thành viên",
+    "member_care": "hướng dẫn người mới",
     "other": "hỗ trợ khác",
 }
 
@@ -54,13 +54,13 @@ def draft_for(row: dict) -> str:
         return (
             f"Hello {row['customer_name']}, thank you for contacting LUMIEL. "
             f"We have received your request {row['request_code']} about {need}. "
-            f"Our {room} department, led by {head}, is reviewing it. "
+            f"LUMIEL is reviewing it through the {room} function. "
             "We will reply with the next steps after internal approval. "
             "Please do not send passwords, wallet keys, card details, or identity documents."
         )
     return (
         f"Dạ chào {row['customer_name']}, LUMIEL cảm ơn bạn đã gửi yêu cầu {row['request_code']} "
-        f"về {need}. Phòng {room} do {head} phụ trách đang xem xét nội dung của bạn. "
+        f"về {need}. Một mình LUMIEL đang xem xét nội dung của bạn qua {room}. "
         "LUMIEL sẽ phản hồi bước tiếp theo sau khi hoàn tất phê duyệt nội bộ. "
         "Bạn không cần gửi mật khẩu, khóa ví, thông tin thẻ hoặc giấy tờ tùy thân ạ."
     )
@@ -96,6 +96,7 @@ def process_new(limit: int = 20) -> list[dict]:
         """)
         if not claimed:
             continue
+        reviewer_code = "01" if code == "09" else "09"
         task = run_sql(f"""
           begin;
           select set_config('request.jwt.claims',
@@ -107,10 +108,10 @@ def process_new(limit: int = 20) -> list[dict]:
             expected_result, acceptance_criteria, status, is_test, visibility, created_by
           ) values (
             {lit(title)}, {lit(detail)}, 'department', array[{lit(code)}], {lit(code)},
-            array['08'], '05', 'normal', 0, 'tri_all',
+            array[{lit(reviewer_code)}], {lit(reviewer_code)}, 'normal', 0, 'tri_all',
             'Chỉ dùng nội dung yêu cầu khách này và thông tin công khai của LUMIEL.',
             'Phương án xử lý và nháp trả lời để Tri duyệt trước khi gửi khách.',
-            'Phân loại đúng phòng ban, nháp không báo giá hoặc cam kết, chờ Tri duyệt.',
+            'Phân loại đúng phòng chức năng, tự kiểm tra nội bộ không gọi là kiểm định độc lập, nháp không báo giá hoặc cam kết, chờ Tri duyệt.',
             'waiting_approval', false, 'private', 'Angel Muse'
           ) returning id;
           commit;
@@ -120,7 +121,7 @@ def process_new(limit: int = 20) -> list[dict]:
           update public.lumiel_customer_requests
           set status='waiting_tri_approval', draft_reply={lit(draft)},
               task_id={lit(task_id)}::uuid,
-              internal_note={lit('Angel Muse đã phân loại Phòng ' + code + ' - ' + room + ' (' + head + '), tạo nhiệm vụ nội bộ và soạn nháp. Chờ Tri duyệt, chưa gửi khách.')}
+              internal_note={lit('Angel Muse đã phân loại vào ' + room + ' do một mình LUMIEL đảm nhiệm, tạo nhiệm vụ nội bộ và soạn nháp. Chờ Tri duyệt, chưa gửi khách.')}
           where id={lit(row['id'])}::uuid and status='processing'
           returning id, request_code, status, department_code, task_id, draft_reply
         """)
