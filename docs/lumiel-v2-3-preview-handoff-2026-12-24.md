@@ -1,6 +1,6 @@
 # Bàn giao Preview LUMIEL V2.3 - 24/12/2026
 
-Trạng thái: Preview chờ GATE 1 - Tri xem xét và chấp thuận giao diện.
+Trạng thái: V2.3.1 approved - đã phê duyệt định hướng lúc 07:31:35 ngày 24/12/2026. Preview vẫn chờ GATE 1 - Tri xem xét và chấp thuận giao diện. Chưa deployed, chưa verified production.
 Không merge, không deploy production, không migration, không chạm Phase 03A hoặc PR số 12.
 
 ## Mô hình hiển thị
@@ -88,3 +88,11 @@ Bằng chứng gắn với nhánh `ui/lumiel-solo-office-2026-12-24`. Commit đ�
 - Chưa kiểm chứng: ảnh giao diện desktop và mobile chụp từ URL Preview thật của commit mới nhất.
 - Chưa kiểm chứng: hành vi biểu mẫu và đăng nhập trên URL Preview thật; hiện mới có bằng chứng mã nguồn, kiểm thử tĩnh và kiểm thử trình duyệt ngoại tuyến nếu chạy được trong môi trường làm việc.
 - Chưa kiểm chứng: dữ liệu production thật hiển thị ra sao sau ánh xạ, vì Preview cố ý không kết nối production.
+
+
+## Phê duyệt định hướng V2.3.1
+
+- Tri đã duyệt V2.3.1 làm tài liệu định hướng lúc 07:31:35 ngày 24/12/2026: approved - đã phê duyệt định hướng.
+- Phê duyệt này không phải duyệt thực thi, hợp nhất PR, migration, triển khai production, Phase 03A, tạo Agent mới hay mở vòng Codex.
+- Preview vẫn chờ GATE 1 - Tri xem xét và chấp thuận giao diện trên URL Preview thật.
+- Chưa deployed lên production và chưa verified production cho nội dung V2.3.1 này.
