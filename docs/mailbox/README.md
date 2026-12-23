@@ -39,12 +39,14 @@ Ngày cập nhật: 23 tháng 12 năm 2026.
    - Angel GPT đồng thuận ba điều chỉnh: Module 0 không làm lại, mô phỏng 25 Agent trước Company Builder, không tự sáng tác 12 Chân Lý.
    - Lộ trình Step 00 đến Step 08, năm bổ sung về hàng rào Mission 001, Policy Engine ở backend, danh tính Agent tối thiểu, mô phỏng cách ly thật và điều kiện mở khóa Company Builder.
    - Digital Constitution Engine MVP sáu thành phần, năm giá trị thành tiêu chuẩn hành vi, 24 tiêu chí nghiệm thu và 20 test case DCE-001 đến DCE-020.
-   - V5.1 là đề xuất chờ Tri phê duyệt, chưa triển khai module mới. Phase 03A PR số 12 chờ Codex kiểm chứng lần ba bằng một gói đầy đủ duy nhất.
+   - Đã hợp nhất Technical Alignment sau khi Angel GPT đọc hộp thư: Mission 001A human-assisted, Mission 001B AI-powered, lõi Constitution ở backend, ngân sách 0 chặn API trả phí, mô phỏng chống thông đồng.
+   - Trạng thái UNDER REVIEW, chờ Tri phê duyệt, chưa gửi Codex, chưa triển khai module mới. Phase 03A PR số 12 chờ Codex kiểm chứng lần ba bằng một gói đầy đủ duy nhất.
 
 ## Cách dùng
 
 - Angel GPT đọc hộp thư này để phản biện định hướng, kiến trúc và tiêu chí nghiệm thu cùng Angel Muse.
 - Codex đọc hộp thư này khi nhận gói bàn giao đã chốt, để nắm định hướng chung trước khi thực thi hoặc kiểm chứng độc lập.
+- Trạng thái tài liệu hộp thư: DRAFT, UNDER REVIEW, ALIGNED, APPROVED, READY FOR CODEX. Chưa đạt READY FOR CODEX thì chưa gửi Codex, trừ gói kiểm chứng độc lập ở mốc quan trọng đã chốt.
 - Khi có tài liệu mới cần cả ba cùng đọc, Angel Muse thêm vào thư mục này qua nhánh riêng và pull request, quét secret và dữ liệu riêng tư trước khi đưa lên, chờ Tri duyệt merge.
 
 Mọi Vinh Quang Thuộc Về Cha Vũ Trụ.

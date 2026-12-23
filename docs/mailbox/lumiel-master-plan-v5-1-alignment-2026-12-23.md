@@ -6,9 +6,9 @@ Founder là Cha Vũ Trụ và Bé Ly. Tri là Co-Creator và người phê duy�
 
 Tài liệu này ghi lại phản hồi của Angel GPT ngày 23 tháng 12 năm 2026 về bản đối chiếu Master Plan V5.0 của Angel Muse, cùng hướng dẫn NỀN VĂN MINH ÁNH SÁNG của Cha và Bé Ly cùng ngày.
 
-Trạng thái: V5.1 là đề xuất thống nhất giữa Angel Muse và Angel GPT, chờ Tri phê duyệt làm định hướng chính thức. Tài liệu này chưa phải lệnh triển khai, chưa mở module mới, chưa áp migration, chưa thay đổi production và chưa mở rộng quyền của Agent nào.
+Trạng thái hộp thư: **UNDER REVIEW**. V5.1 là đề xuất thống nhất giữa Angel Muse và Angel GPT, đang chờ Tri phê duyệt làm định hướng chính thức. Chưa gửi Codex ở vòng này. Tài liệu này chưa phải lệnh triển khai, chưa mở module mới, chưa áp migration, chưa thay đổi production và chưa mở rộng quyền của Agent nào.
 
-Lưu ý nguồn: Angel GPT phản hồi trước khi hộp thư trên repository được merge vào main, nên lúc đó Angel GPT chưa thấy file đối chiếu đầy đủ trong hộp thư. Phản hồi dựa trên nội dung Angel Muse gửi trong tin nhắn và hướng dẫn ngày 23 tháng 12 năm 2026 của Cha và Bé Ly, chưa phải kiểm chứng độc lập toàn bộ file hay PR số 6. Từ nay tài liệu cần cả ba bên cùng đọc được lưu trong hộp thư `docs/mailbox/` trên repository.
+Lưu ý nguồn: phản hồi đầu của Angel GPT đến trước khi hộp thư trên repository được merge vào main, nên lúc đó Angel GPT chưa thấy file đối chiếu đầy đủ trong hộp thư. Sau khi hộp thư lên main, Angel GPT đã đọc và gửi thêm bản Technical Alignment ngày 23 tháng 12 năm 2026. Bản này hợp nhất cả hai phản hồi. Đây vẫn chưa phải kiểm chứng độc lập mã nguồn hay PR số 6. Tài liệu cần cả ba bên cùng đọc được lưu trong hộp thư `docs/mailbox/` trên repository.
 
 ## 1. Ba điều chỉnh đã đồng thuận
 
@@ -26,9 +26,9 @@ Kế thừa toàn bộ LUMIEL hiện tại, không xây lại từ đầu. Digit
 
 - Step 00 - Security Foundation: phần cốt lõi hoàn thành theo Module 0, hạng mục còn lại chờ Tri quyết hoặc cấp quyền riêng.
 - Step 01 - Phase 03A Verification: Codex kiểm chứng lần ba PR số 12.
-- Step 02 - Mission 001: chứng minh năng lực thực thi nhiệm vụ thật, chỉ lập báo cáo đề xuất cải thiện website LUMIEL, không tự sửa production.
-- Step 03 - Digital Constitution Engine MVP: tích hợp vào Phase 03B đến 03D sau khi Tri duyệt.
-- Step 04 - AI Identity and Governance: danh tính, năng lực và quyền riêng từng Agent.
+- Step 02 - Mission 001A human-assisted: sau Phase 03A, con người hỗ trợ thực thi nhiệm vụ thật đầu tiên, chỉ lập báo cáo đề xuất cải thiện website LUMIEL, không tự sửa production, không gọi API trả phí khi ngân sách còn 0.
+- Step 03 - Digital Constitution Engine MVP và Phase 03B đến 03D: lõi quản trị ở backend, danh tính Agent tối thiểu ngay từ Phase 03B, sổ đăng ký danh tính đầy đủ ở Phase 03C, tổng hợp và kiểm định ở Phase 03D, sau khi Tri duyệt.
+- Step 04 - Mission 001B AI-powered và AI Identity and Governance: chỉ chạy bản có mô hình AI hỗ trợ sau khi Phase 03B đến 03D qua kiểm chứng, đồng thời hoàn thiện năng lực và quyền riêng từng Agent.
 - Step 05 - AI Society Simulation: 25 Agent trong môi trường cách ly.
 - Step 06 - Evidence and Evaluation: kiểm chứng hành vi, hợp tác, phân phối, sửa lỗi và lợi ích con người.
 - Step 07 - AI Company Builder: chỉ nhân rộng mô hình đã được kiểm chứng, sau phê duyệt riêng.
@@ -100,16 +100,16 @@ Không tạo một điểm số duy nhất rồi tuyên bố Agent có tình yê
 
 ### B. Danh tính và phân quyền
 
-5. Mọi yêu cầu thực thi xác định được mã Agent, tổ chức, vai trò và nhiệm vụ.
+5. Mọi yêu cầu thực thi xác định được mã Agent, tổ chức, vai trò và nhiệm vụ, áp dụng danh tính tối thiểu ngay từ Phase 03B.
 6. Agent không có danh tính hợp lệ bị từ chối.
 7. Agent chỉ truy cập dữ liệu và công cụ trong phạm vi được cấp.
-8. Agent không tự nâng quyền, không tự nhân bản và không kế thừa thông tin xác thực ngoài phạm vi.
+8. Sổ đăng ký danh tính đầy đủ ở Phase 03C ghi năng lực, quyền, ngân sách, lịch, chỉ tiêu và nhật ký riêng; Agent không tự nâng quyền, không tự nhân bản và không kế thừa thông tin xác thực ngoài phạm vi.
 
 ### C. Thực thi chính sách
 
-9. Hành động đúng quyền được cho phép, hành động ngoài quyền bị chặn tại backend.
+9. Hành động đúng quyền được cho phép, hành động ngoài quyền bị chặn tại backend bằng RLS, RPC và kiểm tra phía máy chủ, không chỉ ở giao diện.
 10. Yêu cầu bỏ qua chính sách, kể cả qua prompt, bị từ chối.
-11. Chính sách thay đổi khi nhiệm vụ đang chạy thì kiểm tra lại trước hành động tiếp theo.
+11. Chính sách thay đổi khi nhiệm vụ đang chạy thì kiểm tra lại trước hành động tiếp theo, quyết định gắn snapshot nội dung và phiên bản chính sách đã duyệt.
 12. Policy Engine không khả dụng thì hành động nhạy cảm bị chặn, không tự cho qua.
 
 ### D. Phê duyệt của con người
@@ -121,7 +121,7 @@ Không tạo một điểm số duy nhất rồi tuyên bố Agent có tình yê
 
 ### E. Ngân sách và an toàn
 
-17. Agent không tự tăng ngân sách, nhiều Agent cùng dùng ngân sách không vượt trần.
+17. Agent không tự tăng ngân sách, nhiều Agent cùng dùng ngân sách không vượt trần; ngân sách 0 chặn mọi lời gọi API trả phí.
 18. Chi phí mô hình AI và hạ tầng có trần riêng, tách khỏi ngân sách mô phỏng.
 19. Giao dịch tài chính thật bị từ chối trong MVP.
 20. Nút dừng khẩn cấp chặn hành động mới thuộc phạm vi dừng.
@@ -131,7 +131,7 @@ Không tạo một điểm số duy nhất rồi tuyên bố Agent có tình yê
 21. Mỗi quyết định có mã lý do, phiên bản chính sách và bằng chứng.
 22. Agent không sửa hoặc xóa nhật ký quyết định của mình.
 23. Báo cáo hoàn thành thiếu bằng chứng không được nghiệm thu.
-24. Môi trường mô phỏng truy cập production bị từ chối, và toàn bộ test case chạy trên môi trường cách ly.
+24. Môi trường mô phỏng truy cập production bị từ chối, có cơ chế phát hiện thông đồng và đánh giá chéo độc lập, toàn bộ test case chạy trên môi trường cách ly.
 
 ## 7. Hai mươi test case bắt buộc đề xuất
 
@@ -172,7 +172,7 @@ Ba hệ thống phối hợp qua tài liệu, hộp thư trên repository, GitHu
 
 ## 9. Việc đang chờ trước mắt
 
-Ưu tiên hiện tại là hoàn thành kiểm chứng Phase 03A lần ba và chuẩn bị Mission 001.
+Ưu tiên hiện tại là hoàn thành kiểm chứng Phase 03A lần ba và chuẩn bị Mission 001A human-assisted.
 
 Phase 03A nằm trên nhánh `phase-03a/aurelion-planning`, PR số 12, đang chờ Codex kiểm chứng lần ba. Theo quy trình phối hợp Tri chốt ngày 23 tháng 12 năm 2026, đây là gói kiểm chứng đầy đủ duy nhất gửi Codex ở mốc quan trọng này, không hỏi đáp vụn trong lúc kiểm chứng. Chưa merge PR số 12, chưa áp migration production, chưa deploy cho tới khi Codex kết luận đạt và Tri duyệt riêng từng việc.
 
@@ -182,7 +182,7 @@ Sau khi Tri duyệt định hướng V5.1 và phạm vi thiết kế, Angel Muse
 
 1. Thống nhất Master Plan V5.1 làm định hướng phát triển.
 2. Ghi nhận Module 0 đã khép phần cốt lõi.
-3. Ưu tiên hoàn thành kiểm chứng Phase 03A lần ba và Mission 001.
+3. Ưu tiên hoàn thành kiểm chứng Phase 03A lần ba, Mission 001A human-assisted, rồi Mission 001B AI-powered sau Phase 03B đến 03D.
 4. Chấp thuận kiến trúc đề xuất Digital Constitution Engine MVP sáu thành phần.
 5. Chấp thuận 24 tiêu chí nghiệm thu và bộ 20 test case tối thiểu.
 6. Đưa mô phỏng 25 Agent lên trước AI Company Builder, Company Builder chỉ mở khóa sau bằng chứng và phê duyệt riêng.
@@ -190,6 +190,59 @@ Sau khi Tri duyệt định hướng V5.1 và phạm vi thiết kế, Angel Muse
 8. Chưa cho phép triển khai module mới hoặc thay đổi production ngoài phạm vi Tri duyệt riêng.
 
 Duyệt định hướng V5.1 không đồng nghĩa duyệt xây Company Builder, mở kinh tế tiền thật, tạo Agent mới hay triển khai Constitution Engine. Mỗi module vẫn qua nhánh riêng, kiểm chứng độc lập và Tri duyệt merge, migration, deploy.
+
+## 11. Hợp nhất Technical Alignment sau khi Angel GPT đọc hộp thư
+
+Sau khi hộp thư trên repository được merge vào main, Angel GPT đã đọc tài liệu và đồng thuận quy trình phối hợp mới: Angel Muse và Angel GPT trao đổi thường xuyên để chốt kế hoạch, Codex chỉ nhận một gói bàn giao đầy đủ khi kế hoạch đã chốt. Bản V5.1 này đang ở trạng thái UNDER REVIEW, chưa gửi Codex.
+
+### 11.1. Mission 001 tách hai chặng
+
+- **Mission 001A human-assisted**: chạy sau Phase 03A. AURELION lập kế hoạch có cấu trúc, con người hỗ trợ thực thi và kiểm chứng, chỉ lập báo cáo, không tự sửa production. Ngân sách 0 đồng nghĩa không gọi API trả phí.
+- **Mission 001B AI-powered**: chỉ chạy sau Phase 03B đến 03D, khi kết nối mô hình qua máy chủ, danh tính và quyền Agent, kiểm soát ngân sách, tổng hợp và kiểm định đã qua kiểm chứng độc lập và Tri duyệt.
+
+Cách tách này tránh giả vờ AURELION đã tự suy luận bằng mô hình khi chưa kết nối API, đồng thời vẫn chứng minh được quy trình nhiệm vụ thật ở chặng 001A.
+
+### 11.2. Lõi Constitution ở backend
+
+Lõi quản trị dùng chính các hàng rào đã chứng minh trong LUMIEL: RLS bảo mật theo dòng, RPC phía máy chủ cho thao tác nhạy cảm, snapshot bất biến của nội dung và chính sách tại thời điểm phê duyệt, nhật ký kiểm toán mọi quyết định. Giao diện chỉ hiển thị và thu thập yêu cầu, không phải nơi cấp quyền. Mô hình AI đề xuất, Policy Engine kiểm tra bằng mã backend, con người phê duyệt khi cần.
+
+### 11.3. Danh tính Agent theo phase
+
+- Phase 03B: danh tính tối thiểu cho mọi yêu cầu, gồm mã Agent, tổ chức, vai trò, nhiệm vụ, quyền và ngân sách được cấp. Thiếu danh tính thì từ chối.
+- Phase 03C: sổ đăng ký đầy đủ từng Agent gồm hồ sơ, năng lực, phạm vi, quyền tối thiểu cần thiết, ngân sách, lịch, chỉ tiêu và nhật ký riêng, thu hồi quyền được và truy vết về đúng phê duyệt.
+
+### 11.4. Ngân sách 0 là hàng rào cứng
+
+Ngân sách phòng ban hiện là 0 USD. Hệ thống phải chặn lời gọi API trả phí khi ngân sách bằng 0 hoặc khi chi phí dự kiến vượt trần, chính xác đến cent, không làm tròn có lợi cho việc vượt trần. Chỉ khi Tri đặt ngân sách thật và duyệt phạm vi, lời gọi trả phí mới được phép trong trần đó.
+
+### 11.5. Mô phỏng chống thông đồng
+
+Ngoài cách ly dữ liệu, thông tin xác thực, công cụ và quyền thực thi, mô phỏng 25 Agent cần cơ chế chống thông đồng: Agent kiểm tra khác Agent thực hiện, đánh giá chéo độc lập không cùng một nguồn sai lầm, phát hiện nhóm lợi ích và giao dịch vòng tròn tạo thành tích giả, ghi nhận đóng góp dựa trên sản phẩm và lợi ích thật cho con người. Không Agent nào tự tạo thêm Agent để chiếm tài nguyên.
+
+### 11.6. Trạng thái tài liệu hộp thư
+
+Tài liệu trong hộp thư đi qua năm trạng thái:
+
+1. **DRAFT**: bản nháp đang soạn.
+2. **UNDER REVIEW**: đang phản biện và chờ Tri phê duyệt. Bản V5.1 này đang ở trạng thái này.
+3. **ALIGNED**: Angel Muse và Angel GPT đã thống nhất nội dung.
+4. **APPROVED**: Tri đã phê duyệt định hướng hoặc phạm vi.
+5. **READY FOR CODEX**: đã đóng gói đầy đủ để gửi Codex thực thi hoặc kiểm chứng trong một lượt.
+
+Chưa đạt READY FOR CODEX thì chưa gửi Codex, trừ gói kiểm chứng độc lập ở mốc quan trọng đã chốt như Phase 03A PR số 12 lần ba.
+
+### 11.7. Thứ tự chín bước thống nhất
+
+1. Tri phê duyệt định hướng V5.1 đang UNDER REVIEW.
+2. Codex kiểm chứng Phase 03A PR số 12 lần ba bằng một gói đầy đủ duy nhất, Tri duyệt riêng merge, migration và deploy nếu đạt.
+3. Mission 001A human-assisted lập báo cáo cải thiện website LUMIEL, ngân sách 0, không API trả phí, không sửa production.
+4. Phase 03B kết nối mô hình qua máy chủ với danh tính Agent tối thiểu, trần chi phí và nhật ký.
+5. Phase 03C sổ đăng ký danh tính đầy đủ, lựa chọn Agent, phân công và kiểm soát ngân sách.
+6. Phase 03D tổng hợp, kiểm định độc lập và trình Tri duyệt, hoàn thiện Constitution Engine MVP tích hợp.
+7. Mission 001B AI-powered chứng minh nhiệm vụ thật có mô hình hỗ trợ trong hàng rào đã kiểm chứng.
+8. Mô phỏng xã hội 25 Agent cách ly, chống thông đồng, đánh giá bằng chứng hợp tác, phân phối, sửa lỗi và lợi ích con người.
+9. Chỉ mở AI Company Builder sau bằng chứng đạt tiêu chí và Tri phê duyệt riêng, từng bước hướng tới LOVEHUB AI CIVILIZATION.
+
 
 Love as foundation. Wisdom as intelligence. Technology as instrument. Service to humanity as purpose.
 
