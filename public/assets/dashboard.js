@@ -50,9 +50,9 @@ function taskCard(t){
     children.length?children.filter(x=>x.status==="completed").length+"/"+children.length+" việc con hoàn tất":""].filter(Boolean).join(" · "),overdue(t)?"late":""));
   box.append(heading);
   for(const [label,value] of [
-    ["Ghi nhận lúc",t.created_at?dateText(t.created_at):""],["Nội dung",t.detail],["Việc cha",related(t.parent_id)?.title],["Chờ",related(t.depends_on)?.title],
+    ["Nội dung",t.detail],["Việc cha",related(t.parent_id)?.title],["Chờ",related(t.depends_on)?.title],
     ["Việc con",children.map(x=>x.title+" ("+states[x.status]+")").join(", ")],
-    ["Hỗ trợ",t.support_codes?.map(c=>window.lumielLegacyDisplay(c)).join(", ")],["Tự kiểm tra nội bộ, không phải kiểm định độc lập",window.lumielLegacyDisplay(t.reviewer_code)],
+    ["Hỗ trợ",t.support_codes?.map(c=>window.lumielLegacyDisplay(c)).join(", ")],["Phòng kiểm tra",window.lumielLegacyDisplay(t.reviewer_code)],
     ["Ngân sách trần (USD)",t.budget_cap],["Chi phí (USD)",t.cost_amount],
     ["Phạm vi",({tri_all:"Trí duyệt mọi bước ra ngoài",tri_important:"Trí duyệt việc quan trọng",none:"Nội bộ đã duyệt"})[t.approval_level]],
     ["Dữ liệu được phép",t.allowed_data],["Mong đợi",t.expected_result],["Nghiệm thu",t.acceptance_criteria],
@@ -125,7 +125,9 @@ async function loadAssignTasks(background){
   };
   $("boardStatus").textContent="Đang tải…";
   try{
-    const [list,logs]=await Promise.all([get("tasks?select=*&order=created_at.desc,id"),
+    const [list,agents,depts,logs]=await Promise.all([get("tasks?select=*&order=created_at.desc,id"),
+      get("agents?select=name,title,personality,department_id,avatar_symbol&order=name"),
+      get("departments?select=id,code,name,mission,capabilities&order=code"),
       get("audit_logs?select=action,entity_type,entity_id,detail,created_at,actor_id&order=created_at.desc,id")]);
     if(current!==generation)return;
     if(background&&(view==="create"||document.querySelector("#assignTasksList details[open]"))){
@@ -141,14 +143,13 @@ async function loadAssignTasks(background){
       const owned=tasks.filter(t=>openTask(t)&&window.lumielFunctionIdForLegacyCode(t.primary_code)===fn.id);
       const working=owned.filter(t=>t.status==="working").length;
       const waiting=owned.filter(t=>t.status==="waiting_approval").length;
-      card.append(tag("small","Phòng chức năng"),tag("h3",fn.name),tag("strong",fn.vietnamese),
-        tag("p","Do một mình LUMIEL đảm nhiệm. Không phải Agent hay trưởng phòng riêng."),
-        tag("p",owned.length+" việc đang mở theo ánh xạ chức năng rõ ràng · "+working+" đang làm · "+waiting+" chờ duyệt"));
+      card.append(tag("small","Phòng LUMIEL"),tag("h3",fn.name),tag("strong",fn.vietnamese),
+        tag("p",owned.length+" việc đang mở · "+working+" đang làm · "+waiting+" chờ duyệt"));
       return card;
     });
     const ceoCard=tag("article","","panel");
-    ceoCard.append(tag("small","CEO duy nhất hiện tại"),tag("h3","✦ LUMIEL"),tag("strong","Tên công ty và CEO"),
-      tag("p","Số Agent hiện tại: 1. Hiện chỉ một mình LUMIEL vận hành và đảm nhiệm 12 lĩnh vực chức năng. Chưa có AI Agent khác trong công ty."));
+    ceoCard.append(tag("small","CEO"),tag("h3","✦ LUMIEL"),tag("strong","Văn phòng điều hành"),
+      tag("p","Điều phối 12 phòng, kiểm tra chất lượng và báo cáo minh bạch."));
     $("profiles").replaceChildren(ceoCard,...functionCards);
     $("timeline").replaceChildren(...logs.filter(l=>!(l.action==="UPDATE"&&l.entity_type==="lumiel_tasks"&&l.detail?.status)).map(l=>{
       const task=l.entity_type==="lumiel_tasks"&&tasks.find(t=>t.id===l.entity_id);
@@ -157,7 +158,7 @@ async function loadAssignTasks(background){
       return item;
     }));
     if(!logs.length)$("timeline").textContent="Chưa có hoạt động.";
-    $("boardStatus").textContent="Số Agent: 1 · LUMIEL · 12 lĩnh vực chức năng · "+tasks.filter(openTask).length+" việc đang mở · Cập nhật "+dateText(Date.now());
+    $("boardStatus").textContent="LUMIEL · 12 phòng · "+tasks.filter(openTask).length+" việc đang mở · Cập nhật "+dateText(Date.now());
   }catch{
     if(current===generation)$("boardStatus").textContent="Không tải được bảng điều hành. Dữ liệu hiển thị có thể đã cũ.";
   }
@@ -187,12 +188,12 @@ assignment.onsubmit=async e=>{
   const primaryFunction=fields.primary.value;
   const primary=window.lumielLegacyCodeForFunction(primaryFunction);
   const reviewer=window.lumielLegacyCodeForFunction(d.reviewer);
-  if(primaryFunction===d.reviewer||primary===reviewer){status.textContent="Chọn phòng tự kiểm tra nội bộ khác phòng chính và không trùng khóa lịch sử chuyển tiếp. Đây không phải kiểm định độc lập.";return;}
+  if(primaryFunction===d.reviewer||primary===reviewer){status.textContent="Chọn phòng kiểm tra khác phòng chính.";return;}
   const supportFunctions=d.scope==="company"?window.LUMIEL_FUNCTIONS.map(f=>f.id):d.scope==="multi"?data.getAll("dept"):[];
   const codes=[...new Set([primary,reviewer,...supportFunctions.map(id=>window.lumielLegacyCodeForFunction(id))])];
   submit.disabled=true;
   try{
-    await insertRows("lumiel_tasks",[{title:d.title.trim(),detail:`Chức năng V2.3: ${window.lumielFunctionLabel(primaryFunction)}; tự kiểm tra nội bộ: ${window.lumielFunctionLabel(d.reviewer)}.\n${d.detail}`,scope:d.scope,department_codes:codes,
+    await insertRows("lumiel_tasks",[{title:d.title.trim(),detail:`Chức năng V2.3: ${window.lumielFunctionLabel(primaryFunction)}; kiểm tra: ${window.lumielFunctionLabel(d.reviewer)}.\n${d.detail}`,scope:d.scope,department_codes:codes,
       primary_code:primary,support_codes:codes.filter(c=>c!==primary&&c!==reviewer),reviewer_code:reviewer,priority:d.priority,
       due_at:d.due_at?new Date(d.due_at).toISOString():null,budget_cap:Number(d.budget_cap||0),
       approval_level:d.approval_level,allowed_data:d.allowed_data,expected_result:d.expected_result.trim(),

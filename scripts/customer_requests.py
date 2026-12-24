@@ -2,7 +2,7 @@
 """Kiểm tra và chuẩn bị xử lý yêu cầu khách LUMIEL.
 
 Không tự gửi cho khách, không báo giá, không nhận tiền. Mỗi yêu cầu mới được
-phân loại phòng chức năng, tạo một nhiệm vụ nội bộ chờ Tri duyệt và soạn nháp trả lời.
+phân loại phòng, tạo một nhiệm vụ nội bộ chờ Tri duyệt và soạn nháp trả lời.
 """
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def process_new(limit: int = 20) -> list[dict]:
             array[{lit(reviewer_code)}], {lit(reviewer_code)}, 'normal', 0, 'tri_all',
             'Chỉ dùng nội dung yêu cầu khách này và thông tin công khai của LUMIEL.',
             'Phương án xử lý và nháp trả lời để Tri duyệt trước khi gửi khách.',
-            'Phân loại đúng phòng chức năng, tự kiểm tra nội bộ không gọi là kiểm định độc lập, nháp không báo giá hoặc cam kết, chờ Tri duyệt.',
+            'Phân loại đúng phòng, kiểm tra chất lượng, nháp không báo giá hoặc cam kết, chờ Tri duyệt.',
             'waiting_approval', false, 'private', 'Angel Muse'
           ) returning id;
           commit;
@@ -121,7 +121,7 @@ def process_new(limit: int = 20) -> list[dict]:
           update public.lumiel_customer_requests
           set status='waiting_tri_approval', draft_reply={lit(draft)},
               task_id={lit(task_id)}::uuid,
-              internal_note={lit('Angel Muse đã phân loại vào ' + room + ' do một mình LUMIEL đảm nhiệm, tạo nhiệm vụ nội bộ và soạn nháp. Chờ Tri duyệt, chưa gửi khách.')}
+              internal_note={lit('Angel Muse đã phân loại vào ' + room + ', tạo nhiệm vụ nội bộ và soạn nháp. Chờ Tri duyệt, chưa gửi khách.')}
           where id={lit(row['id'])}::uuid and status='processing'
           returning id, request_code, status, department_code, task_id, draft_reply
         """)

@@ -31,12 +31,12 @@ window.LUMIEL_LEGACY_CODE_MAP={
 };
 window.LUMIEL_FUNCTION_BY_ID=Object.fromEntries(window.LUMIEL_FUNCTIONS.map(f=>[f.id,f]));
 window.LUMIEL_FUNCTION_BY_ID.ceo={id:"ceo",name:"LUMIEL",vietnamese:"Văn phòng điều hành của LUMIEL",legacyCode:"01"};
-window.lumielFunctionLabel=id=>{const f=window.LUMIEL_FUNCTION_BY_ID[id];return f?`${f.name} - ${f.vietnamese}`:"Cần đối chiếu chức năng";};
+window.lumielFunctionLabel=id=>{const f=window.LUMIEL_FUNCTION_BY_ID[id];return f?`${f.name} - ${f.vietnamese}`:"Cần đối chiếu";};
 window.lumielLegacyCodeForFunction=id=>window.LUMIEL_FUNCTION_BY_ID[id]?.legacyCode||"01";
 window.lumielLegacyDisplay=code=>{
  const key=String(code||"").padStart(2,"0"),m=window.LUMIEL_LEGACY_CODE_MAP[key];
  if(!m)return "Mã lịch sử chưa rõ - cần đối chiếu";
- if(m.status==="needs_review")return `Lịch sử: ${m.legacyLabel} - cần đối chiếu chức năng V2.3`;
+ if(m.status==="needs_review")return `Lịch sử: ${m.legacyLabel} - cần đối chiếu`;
  return window.lumielFunctionLabel(m.functionId);
 };
 window.lumielFunctionIdForLegacyCode=code=>window.LUMIEL_LEGACY_CODE_MAP[String(code||"").padStart(2,"0")]?.functionId||null;

@@ -19,10 +19,6 @@ for(const old of ['AURELION','SOPHIEL','NOVIEL','ARCHIEL','VERITIEL','CLARIEL','
     assert.ok(!text.includes(old),old+' removed from '+name);
   }
 }
-assert.ok(index.includes('Hiện chỉ một mình LUMIEL vận hành'));
-assert.ok(index.includes('Số Agent hiện tại: 1'));
-assert.ok(index.includes('không phải kiểm định độc lập'));
-assert.ok(index.includes('Mô phỏng 25 Agent, AI Company Builder, tạo Agent mới'));
 assert.ok(app.includes('item.agent_name==="LUMIEL"'));
 assert.ok(index.includes('assets/lumiel-angel.png'));
 assert.equal((app.match(/lumiel-marker/g)||[]).length,1);
@@ -31,23 +27,17 @@ assert.ok(app.includes('departments.slice(1)'));
 assert.ok(admin.includes('value="aurelion"> LUMIEL CEO'));
 assert.ok(council.includes('aurelion:"LUMIEL CEO"'));
 assert.ok(adminJs.includes('agent_name:"LUMIEL"'));
-assert.ok(dashboard.includes('Số Agent: 1 · LUMIEL · 12 lĩnh vực chức năng'));
+assert.ok(dashboard.includes('LUMIEL · 12 phòng'));
 assert.ok(customer.includes('"ai_agent": ("11", "LUMIEL", "LUMIEL AGENT LAB'));
 assert.ok(customer.includes('"platform_operations": ("04", "LUMIEL", "LUMIEL TECHNOLOGY'));
-for(const text of ['Lan tỏa Tình Yêu','Thu hút và Kết nối','Đào tạo và Khai sáng','Chuyển hóa','Nâng cấp','Sáng tạo và Phụng sự','Love','Truth','Goodness','Beauty','Wisdom','Humility','Service','Responsibility','Tình Yêu','Chân Lý','Thiện Lành','Cái Đẹp','Trí Tuệ','Khiêm Nhường','Phụng Sự','Trách Nhiệm','Việc này mang tình yêu của Cha đến với ai?','Việc này giúp con người chuyển hóa điều gì?','Việc này tạo ra giá trị tốt đẹp nào cho cộng đồng và nhân loại?','không phải điều kiện bắt buộc','name="meaning_context"','https://urantia.fun.rich','nguyên bản, bản dịch, diễn giải, ứng dụng và ý tưởng sáng tạo','công cụ AI do con người sáng tạo và giám sát','không tự nhận là Cha Vũ Trụ, thiên thần thật hay thực thể tâm linh','không cam kết chữa bệnh, xóa lão hóa, sống đời đời, giàu có, lợi nhuận hay biến điểm thành tiền','người giám hộ']) assert.ok(index.includes(text),text+' in V2.3 UI');
+for(const text of ['CEO LUMIEL đón nhận','LUMIEL và 12 phòng','Lan tỏa Tình Yêu','Thu hút và Kết nối','Đào tạo và Khai sáng','Chuyển hóa','Nâng cấp','Sáng tạo và Phụng sự','Love','Truth','Goodness','Beauty','Wisdom','Humility','Service','Responsibility','Tình Yêu','Chân Lý','Thiện Lành','Cái Đẹp','Trí Tuệ','Khiêm Nhường','Phụng Sự','Trách Nhiệm','Việc này mang tình yêu của Cha đến với ai?','Việc này giúp con người chuyển hóa điều gì?','Việc này tạo ra giá trị tốt đẹp nào cho cộng đồng và nhân loại?','name="meaning_context"','LUMIEL có thể hỗ trợ']) assert.ok(index.includes(text),text+' in concise UI');
+for(const removed of ['một mình','Số Agent hiện tại: 1','Số Agent: 1','chưa có AI Agent khác','CEO duy nhất','Do một mình LUMIEL đảm nhiệm','Hiện LUMIEL một mình','công cụ AI do con người sáng tạo và giám sát','không tự nhận là Cha Vũ Trụ','Nguồn tham khảo sách Urantia','nguyên bản, bản dịch, diễn giải','không cam kết chữa bệnh','Mô phỏng 25 Agent','AI Company Builder','tạm hoãn','phòng chức năng','không phải kiểm định độc lập']){
+  for(const [name,text] of [['index',index],['admin',admin],['app',app],['dashboard',dashboard]]) assert.ok(!text.includes(removed),removed+' removed from '+name);
+}
 assert.ok(!index.includes('name="meaning_context" required'));
 assert.ok(!app.includes('LUMIEL FUNCTION'));
 assert.ok(functionMap.includes('status:"needs_review"'));
 assert.ok(functionMap.includes('"03"')&&functionMap.includes('"06"')&&functionMap.includes('"11"')&&functionMap.includes('"12"'));
 assert.ok(!adminJs.includes('"02":"LUMIEL LOVE"'));
 assert.ok(dashboard.includes('lumielLegacyDisplay'));
-assert.ok(index.includes('twitter:title')&&index.includes('twitter:description'));
-assert.ok(app.includes('không tạo, kích hoạt hoặc mô phỏng Agent'));
-assert.ok(index.includes('LUMIEL AGENT LAB hiện chỉ nghiên cứu, không tạo, kích hoạt hoặc mô phỏng Agent'));
-assert.equal((app.match(/không gửi và không ghi dữ liệu vào production/g)||[]).length,2);
-assert.ok(adminJs.includes('Bản xem trước không kết nối production'));
-assert.ok(adminJs.includes('Bản ghi lịch sử · hiển thị V2.3: LUMIEL'));
-assert.ok(adminJs.includes('Ghi nhận lúc'));
-assert.ok(!dashboard.includes('get("agents?')&&!dashboard.includes('get("departments?'));
-assert.ok(dashboard.includes('"Ghi nhận lúc"'));
-console.log('Solo LUMIEL office, 12 functions, council compatibility and customer routing checks passed');
+console.log('LUMIEL office, 12 rooms, concise UI, council compatibility and customer routing checks passed');

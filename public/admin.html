@@ -60,7 +60,7 @@
       <section id="work" data-pane>
       <div id="metrics"></div>
       <div class="bar"><h3 id="workTitle">Nhiệm vụ</h3><button class="button small" id="newTask">＋ Giao việc</button></div>
-      <div class="bar" id="filters"><input type="search" id="searchTasks" aria-label="Tìm việc" placeholder="Tìm tên việc hoặc phòng chức năng…">
+      <div class="bar" id="filters"><input type="search" id="searchTasks" aria-label="Tìm việc" placeholder="Tìm tên việc hoặc phòng…">
       <select id="stateFilter" aria-label="Trạng thái"><option value="">Mọi trạng thái</option></select>
       <label><input type="checkbox" id="showTests"> Xem cả việc thử</label></div>
       <div id="assignTasksList"></div>
@@ -99,7 +99,7 @@
           </div>
         </div>
       </section>
-      <section id="people" data-pane hidden><h3>Một mình LUMIEL - 12 phòng chức năng</h3><p>Các phòng là mảng nhiệm vụ do LUMIEL đảm nhiệm, không phải Agent hay trưởng phòng riêng.</p><div id="profiles"></div></section>
+      <section id="people" data-pane hidden><h3>LUMIEL và 12 phòng</h3><div id="profiles"></div></section>
       <section id="history" data-pane hidden><h3>Nhật ký hoạt động</h3><div id="timeline"></div></section>
       <section id="create" data-pane hidden>
       <div class="bar"><h3>Giao nhiệm vụ riêng tư</h3><button class="button small ghost" id="cancelTask">Quay lại</button></div>
@@ -107,10 +107,10 @@
       <form id="assignForm" class="form">
         <label>Tiêu đề việc<input name="title" required minlength="3" maxlength="240" placeholder="Ví dụ: Chuẩn bị bài giới thiệu Công ty LUMIEL"></label>
         <label>Nội dung giao việc của Tri<textarea name="detail" rows="6" required placeholder="Tri viết mục tiêu, bối cảnh và điều cần làm tại đây..."></textarea></label>
-        <label>Giao cho<select name="scope"><option value="company">Toàn công ty</option><option value="ceo">LUMIEL CEO</option><option value="department">Một phòng chức năng</option><option value="multi">Nhiều phòng chức năng</option></select></label>
-        <fieldset><legend>Phòng chức năng liên quan</legend><div id="deptChecks" class="dept-checks"></div></fieldset>
+        <label>Giao cho<select name="scope"><option value="company">Toàn công ty</option><option value="ceo">LUMIEL CEO</option><option value="department">Một phòng</option><option value="multi">Nhiều phòng</option></select></label>
+        <fieldset><legend>Phòng liên quan</legend><div id="deptChecks" class="dept-checks"></div></fieldset>
         <label>Phòng chính<select name="primary" class="dept-select"></select></label>
-        <label>Phòng tự kiểm tra nội bộ<select name="reviewer" class="dept-select"></select></label>
+        <label>Phòng kiểm tra<select name="reviewer" class="dept-select"></select></label>
         <label>Ưu tiên<select name="priority"><option value="low">Thấp</option><option value="normal" selected>Bình thường</option><option value="high">Cao</option><option value="urgent">Khẩn cấp thật sự</option></select></label>
         <label>Hạn hoàn thành<input name="due_at" type="datetime-local"></label>
         <label>Ngân sách trần USD<input name="budget_cap" type="number" min="0" step="0.01" value="0"></label>
@@ -125,29 +125,29 @@
       </form></section>
       <section id="events" data-pane hidden>
       <div class="section-head"><h2>Sự kiện hiện diện của LUMIEL</h2></div>
-      <p>Chỉ tạo sự kiện khi có việc thật, không tạo trạng thái hay chuyển động giả. Chỉ một điểm sáng LUMIEL di chuyển đúng sự kiện, xong quay về văn phòng điều hành. Nội dung chi tiết giữ riêng tư, trang công khai chỉ thấy tiêu đề an toàn.</p>
+      <p>Chỉ tạo sự kiện khi có việc thật. Nội dung chi tiết giữ riêng tư, trang công khai chỉ thấy tiêu đề an toàn.</p>
       <div class="admin-grid">
         <form id="meetingForm" class="form"><h3>LUMIEL họp tại Phòng họp chung</h3>
           <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200" placeholder="LUMIEL họp tại Phòng họp chung"></label>
           <label>Chi tiết riêng tư<textarea name="detail" rows="3"></textarea></label>
           <label>Thời lượng phút<input name="minutes" type="number" min="2" max="240" value="30" required></label>
           <button class="button" type="submit">Tạo sự kiện họp thật</button><p class="form-status"></p></form>
-        <form id="inspectionForm" class="form"><h3>LUMIEL tự kiểm tra nội bộ một phòng chức năng</h3>
-          <label>Phòng chức năng<select name="room" id="inspectionRoom"></select></label>
-          <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200" placeholder="LUMIEL tự kiểm tra nội bộ LUMIEL CREATION"></label>
+        <form id="inspectionForm" class="form"><h3>LUMIEL kiểm tra một phòng</h3>
+          <label>Phòng<select name="room" id="inspectionRoom"></select></label>
+          <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200" placeholder="LUMIEL kiểm tra LUMIEL CREATION"></label>
           <label>Ghi nhận riêng tư<textarea name="detail" rows="3"></textarea></label>
           <label>Thời lượng phút<input name="minutes" type="number" min="2" max="240" value="15" required></label>
-          <button class="button" type="submit">Tạo sự kiện tự kiểm tra thật</button><p class="form-status"></p></form>
-        <form id="taskForm" class="form"><h3>LUMIEL làm việc tại phòng chức năng chính</h3>
+          <button class="button" type="submit">Tạo sự kiện kiểm tra thật</button><p class="form-status"></p></form>
+        <form id="taskForm" class="form"><h3>LUMIEL làm việc tại phòng chính</h3>
           <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200"></label>
           <label>Chi tiết riêng tư<textarea name="detail" rows="3"></textarea></label>
           <label>Phòng chính<select name="primary" class="dept-select"></select></label>
           <label>Phòng hỗ trợ<select name="support" class="dept-select"></select></label>
-          <label>Phòng tự kiểm tra nội bộ<select name="reviewer" class="dept-select"></select></label>
+          <label>Phòng kiểm tra<select name="reviewer" class="dept-select"></select></label>
           <label>Thời lượng phút<input name="minutes" type="number" min="2" max="480" value="60" required></label>
           <button class="button" type="submit">Giao nhiệm vụ thật</button><p class="form-status"></p></form>
         <form id="approvalForm" class="form"><h3>Chờ Tri phê duyệt</h3>
-          <label>Phòng chức năng của hồ sơ<select name="dept" class="dept-select"></select></label>
+          <label>Phòng của hồ sơ<select name="dept" class="dept-select"></select></label>
           <label>Tiêu đề công khai an toàn<input name="title" required minlength="3" maxlength="200" placeholder="Chờ Tri phê duyệt vận hành"></label>
           <label>Chi tiết riêng tư<textarea name="detail" rows="3"></textarea></label>
           <label>Thời lượng chờ phút<input name="minutes" type="number" min="2" max="1440" value="60" required></label>
@@ -161,7 +161,7 @@
         <article><h3>Nhu cầu mới</h3><div id="leadsList" class="list"></div></article>
         <article><h3>Nhiệm vụ khách hàng</h3><div id="tasksList" class="list"></div></article>
         <article><h3>Phê duyệt</h3><div id="approvalsList" class="list"></div></article>
-        <article><h3>Bộ nhớ theo phòng chức năng</h3><div id="memoriesList" class="list"></div></article>
+        <article><h3>Bộ nhớ theo phòng</h3><div id="memoriesList" class="list"></div></article>
       </div></section>
     </div>
   </section>

@@ -1,19 +1,19 @@
 const departments = [
-  {code:"ceo",room:"LUMIEL CEO",vietnamese:"Văn phòng điều hành của LUMIEL",head:"LUMIEL",title:"CEO",icon:"✦",mission:"Điều phối toàn công ty, phân loại nhiệm vụ vào 12 phòng chức năng và báo cáo cho Tri.",capability:"Hiện chỉ một mình LUMIEL vận hành; chưa có AI Agent khác trong công ty."},
-  {code:"love",room:"LUMIEL LOVE",vietnamese:"Phòng Yêu Thương",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"♥",mission:"Lan tỏa tình yêu thương bằng bài viết, hình ảnh, âm nhạc, video, câu chuyện và nội dung đa ngôn ngữ.",capability:"Nội dung yêu thương, kể chuyện và lan tỏa đa ngôn ngữ."},
-  {code:"connect",room:"LUMIEL CONNECT",vietnamese:"Phòng Kết Nối và Tìm Người Mới",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"◎",mission:"Kết nối người mới đồng điệu, cộng đồng và đối tác cùng giá trị nhân văn, luôn tôn trọng tự nguyện và riêng tư.",capability:"Kết nối cộng đồng, đối tác và người chủ động quan tâm."},
-  {code:"onboarding",room:"LUMIEL ONBOARDING",vietnamese:"Phòng Hướng Dẫn Người Mới",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"✦",mission:"Hướng dẫn người mới khám phá, trải nghiệm, kết nối, phát triển và đồng sáng tạo an toàn.",capability:"Đón tiếp, hướng dẫn nền tảng, hồ sơ và hành trình học tập."},
-  {code:"wisdom",room:"LUMIEL WISDOM",vietnamese:"Phòng Trí Tuệ và Nghiên Cứu Sách",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"▤",mission:"Nghiên cứu sách, lời dạy, Chân - Thiện - Mỹ, giáo dục, khoa học và công nghệ thành bài học ứng dụng được.",capability:"Nghiên cứu có bằng chứng và chuyển hóa tri thức dễ hiểu."},
-  {code:"creation",room:"LUMIEL CREATION",vietnamese:"Phòng Sáng Tạo",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"★",mission:"Sáng tạo nghệ thuật, âm nhạc, hình ảnh, thương hiệu, thuyết trình, kịch bản và nội dung lan tỏa giá trị.",capability:"Thiết kế, nội dung, infographic, thuyết trình và truyền thông."},
-  {code:"academy",room:"LUMIEL ACADEMY",vietnamese:"Phòng Giáo Dục và Nâng Cấp",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"↑",mission:"Giáo dục và phát triển tiềm năng, kỹ năng sống, công nghệ, sáng tạo và sản phẩm đầu tiên.",capability:"Lộ trình học tập thân - tâm - linh và nâng cấp năng lực."},
-  {code:"meditation",room:"LUMIEL MEDITATION",vietnamese:"Phòng Thiền Định",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"☾",mission:"Hỗ trợ thiền định, chiêm nghiệm, sám hối, biết ơn và âm nhạc thiền trên tinh thần tự nguyện.",capability:"Thiền kết nối, chiêm nghiệm và nội dung bình an."},
-  {code:"lovehub",room:"LUMIEL LOVEHUB",vietnamese:"Phòng Hỗ Trợ Mở LoveHUB",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⌂",mission:"Nghiên cứu con người, địa phương, đối tác, chi phí, pháp lý và mô hình vận hành để con người quyết định mở LoveHUB.",capability:"Chuẩn bị phương án LoveHUB bền vững, không tự quyết thay con người."},
-  {code:"technology",room:"LUMIEL TECHNOLOGY",vietnamese:"Phòng Công Nghệ",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⌘",mission:"Hỗ trợ công nghệ và AI cho các nền tảng FUN trong phạm vi được giao, an toàn và có kiểm chứng.",capability:"Phần mềm, nền tảng, tự động hóa và kiến trúc hệ thống."},
-  {code:"economy",room:"LUMIEL ECONOMY",vietnamese:"Phòng Kinh Tế Yêu Thương",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"◆",mission:"Hỗ trợ kinh tế trao tặng, ghi nhận và báo cáo minh bạch; mọi quà tài chính do con người phê duyệt.",capability:"Gift-Economy, ghi nhận đóng góp và quản gia nguồn lực."},
-  {code:"agent-lab",room:"LUMIEL AGENT LAB",vietnamese:"Phòng Nghiên Cứu Agent",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⬡",mission:"Nghiên cứu nguyên tắc danh tính, chuyên môn, quyền hạn và an toàn cho khả năng phát triển Agent trong tương lai.",capability:"Hiện chỉ nghiên cứu và chuẩn bị; không tạo, kích hoạt hoặc mô phỏng Agent."},
-  {code:"stewardship",room:"LUMIEL STEWARDSHIP",vietnamese:"Phòng Quản Gia và Vận Hành",head:"LUMIEL",title:"Phòng chức năng do LUMIEL đảm nhiệm",icon:"⬢",mission:"Quản gia vận hành, dữ liệu, chất lượng, bảo mật, tuân thủ, chi phí, bằng chứng và báo cáo minh bạch.",capability:"Điều phối vận hành, tự kiểm tra nội bộ chất lượng và bảo vệ nền tảng; không phải kiểm định độc lập."}
+  {code:"ceo",room:"LUMIEL CEO",vietnamese:"Văn phòng điều hành của LUMIEL",head:"LUMIEL",title:"CEO",icon:"✦",mission:"Điều phối toàn công ty, phân loại nhiệm vụ vào 12 phòng và báo cáo cho Tri.",capability:"Điều phối, kiểm tra chất lượng và báo cáo minh bạch."},
+  {code:"love",room:"LUMIEL LOVE",vietnamese:"Phòng Yêu Thương",head:"LUMIEL",title:"Phòng LUMIEL",icon:"♥",mission:"Lan tỏa tình yêu thương bằng bài viết, hình ảnh, âm nhạc, video, câu chuyện và nội dung đa ngôn ngữ.",capability:"Nội dung yêu thương, kể chuyện và lan tỏa đa ngôn ngữ."},
+  {code:"connect",room:"LUMIEL CONNECT",vietnamese:"Phòng Kết Nối và Tìm Người Mới",head:"LUMIEL",title:"Phòng LUMIEL",icon:"◎",mission:"Kết nối người mới đồng điệu, cộng đồng và đối tác cùng giá trị nhân văn, luôn tôn trọng tự nguyện và riêng tư.",capability:"Kết nối cộng đồng, đối tác và người chủ động quan tâm."},
+  {code:"onboarding",room:"LUMIEL ONBOARDING",vietnamese:"Phòng Hướng Dẫn Người Mới",head:"LUMIEL",title:"Phòng LUMIEL",icon:"✦",mission:"Hướng dẫn người mới khám phá, trải nghiệm, kết nối, phát triển và đồng sáng tạo an toàn.",capability:"Đón tiếp, hướng dẫn nền tảng, hồ sơ và hành trình học tập."},
+  {code:"wisdom",room:"LUMIEL WISDOM",vietnamese:"Phòng Trí Tuệ và Nghiên Cứu Sách",head:"LUMIEL",title:"Phòng LUMIEL",icon:"▤",mission:"Nghiên cứu sách, lời dạy, Chân - Thiện - Mỹ, giáo dục, khoa học và công nghệ thành bài học ứng dụng được.",capability:"Nghiên cứu có bằng chứng và chuyển hóa tri thức dễ hiểu."},
+  {code:"creation",room:"LUMIEL CREATION",vietnamese:"Phòng Sáng Tạo",head:"LUMIEL",title:"Phòng LUMIEL",icon:"★",mission:"Sáng tạo nghệ thuật, âm nhạc, hình ảnh, thương hiệu, thuyết trình, kịch bản và nội dung lan tỏa giá trị.",capability:"Thiết kế, nội dung, infographic, thuyết trình và truyền thông."},
+  {code:"academy",room:"LUMIEL ACADEMY",vietnamese:"Phòng Giáo Dục và Nâng Cấp",head:"LUMIEL",title:"Phòng LUMIEL",icon:"↑",mission:"Giáo dục và phát triển tiềm năng, kỹ năng sống, công nghệ, sáng tạo và sản phẩm đầu tiên.",capability:"Lộ trình học tập thân - tâm - linh và nâng cấp năng lực."},
+  {code:"meditation",room:"LUMIEL MEDITATION",vietnamese:"Phòng Thiền Định",head:"LUMIEL",title:"Phòng LUMIEL",icon:"☾",mission:"Hỗ trợ thiền định, chiêm nghiệm, sám hối, biết ơn và âm nhạc thiền trên tinh thần tự nguyện.",capability:"Thiền kết nối, chiêm nghiệm và nội dung bình an."},
+  {code:"lovehub",room:"LUMIEL LOVEHUB",vietnamese:"Phòng Hỗ Trợ Mở LoveHUB",head:"LUMIEL",title:"Phòng LUMIEL",icon:"⌂",mission:"Nghiên cứu con người, địa phương, đối tác, chi phí, pháp lý và mô hình vận hành để con người quyết định mở LoveHUB.",capability:"Chuẩn bị phương án LoveHUB bền vững, không tự quyết thay con người."},
+  {code:"technology",room:"LUMIEL TECHNOLOGY",vietnamese:"Phòng Công Nghệ",head:"LUMIEL",title:"Phòng LUMIEL",icon:"⌘",mission:"Hỗ trợ công nghệ và AI cho các nền tảng FUN trong phạm vi được giao, an toàn và có kiểm chứng.",capability:"Phần mềm, nền tảng, tự động hóa và kiến trúc hệ thống."},
+  {code:"economy",room:"LUMIEL ECONOMY",vietnamese:"Phòng Kinh Tế Yêu Thương",head:"LUMIEL",title:"Phòng LUMIEL",icon:"◆",mission:"Hỗ trợ kinh tế trao tặng, ghi nhận và báo cáo minh bạch; mọi quà tài chính do con người phê duyệt.",capability:"Gift-Economy, ghi nhận đóng góp và quản gia nguồn lực."},
+  {code:"agent-lab",room:"LUMIEL AGENT LAB",vietnamese:"Phòng Nghiên Cứu Agent",head:"LUMIEL",title:"Phòng LUMIEL",icon:"⬡",mission:"Nghiên cứu nguyên tắc danh tính, chuyên môn, quyền hạn và an toàn cho khả năng phát triển Agent trong tương lai.",capability:"Nghiên cứu danh tính, chuyên môn, quyền hạn và an toàn Agent."},
+  {code:"stewardship",room:"LUMIEL STEWARDSHIP",vietnamese:"Phòng Quản Gia và Vận Hành",head:"LUMIEL",title:"Phòng LUMIEL",icon:"⬢",mission:"Quản gia vận hành, dữ liệu, chất lượng, bảo mật, tuân thủ, chi phí, bằng chứng và báo cáo minh bạch.",capability:"Điều phối vận hành, kiểm tra chất lượng và bảo vệ nền tảng."}
 ];
-const coCreator={code:"TRI",room:"Phòng Co-Creator của Tri",head:"TRI",title:"Co-Creator",icon:"♛",x:18,y:22,mission:"Founder là Cha Vũ Trụ và Bé Ly. Tri là Co-Creator và người phê duyệt vận hành theo định hướng của Cha và Bé Ly.",capability:"Đồng sáng tạo, phê duyệt vận hành việc quan trọng và giữ tinh thần phụng sự."};
+const coCreator={code:"TRI",room:"Phòng Co-Creator của Tri",head:"TRI",title:"Co-Creator",icon:"♛",x:18,y:22,mission:"Tri đồng sáng tạo và phê duyệt việc quan trọng cùng LUMIEL.",capability:"Đồng sáng tạo, phê duyệt vận hành việc quan trọng và giữ tinh thần phụng sự."};
 const rooms=[coCreator,...departments];
 document.getElementById("officeImage").src=window.LUMIEL_OFFICE_IMAGE;
 const hotspots=document.getElementById("hotspots");
@@ -105,7 +105,7 @@ function showRoom(room,button,pinned=false){
   if(activeButton) activeButton.classList.add("is-active");
   roomCard.hidden=false;
   roomCard.setAttribute("aria-hidden","false");
-  roomCard.innerHTML=`<button class="room-card-close" type="button" aria-label="Đóng bảng thông tin">×</button><span class="avatar">${room.icon}</span><h3>${room.room}</h3><p><strong>${room.code} - ${room.vietnamese||room.title}</strong></p><p>${room.mission}</p><p>${room.capability}</p><p><strong>Do một mình LUMIEL đảm nhiệm.</strong></p>`;
+  roomCard.innerHTML=`<button class="room-card-close" type="button" aria-label="Đóng bảng thông tin">×</button><span class="avatar">${room.icon}</span><h3>${room.room}</h3><p><strong>${room.vietnamese||room.title}</strong></p><p>${room.mission}</p><p>${room.capability}</p>`;
   roomCard.querySelector(".room-card-close").addEventListener("click",event=>{
     event.stopPropagation();
     hideRoom(true);
@@ -166,7 +166,7 @@ window.addEventListener("resize",()=>{
   if(activeRoom && !roomCard.hidden) positionRoomCard(activeRoom);
 });
 document.getElementById("departmentGrid").innerHTML=departments.slice(1).map(d=>`
-  <article class="card"><span class="avatar">${d.icon}</span><h3>${d.room}</h3><p><strong>${d.vietnamese}</strong></p><p>${d.mission}</p><p>${d.capability}</p><p><strong>Do một mình LUMIEL đảm nhiệm.</strong></p></article>`).join("");
+  <article class="card"><span class="avatar">${d.icon}</span><h3>${d.room}</h3><p><strong>${d.vietnamese}</strong></p><p>${d.mission}</p><p>${d.capability}</p></article>`).join("");
 document.getElementById("fullscreenBtn").addEventListener("click",async()=>{
   const stage=document.getElementById("officeStage");
   try{
@@ -249,7 +249,7 @@ document.querySelectorAll("[data-customer-request-form]").forEach(form=>{
   });
   if(!window.LUMIEL_CONFIG){
     for(const field of form.elements) field.disabled=true;
-    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đã tắt, không gửi và không ghi dữ liệu vào production.";
+    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đang tắt.";
   }
 });
 
@@ -260,7 +260,7 @@ document.querySelectorAll("[data-lead-form]").forEach(form=>{
   });
   if(!window.LUMIEL_CONFIG){
     for(const field of form.elements) field.disabled=true;
-    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đã tắt, không gửi và không ghi dữ liệu vào production.";
+    form.querySelector(".form-status").textContent="Bản xem trước chỉ để tham quan. Biểu mẫu đang tắt.";
   }
 });
 
@@ -303,7 +303,7 @@ function pointOnPath(path,progress){
   }
   return path[path.length-1];
 }
-const presenceLabels={in_room:"đang ở văn phòng điều hành",working:"đang làm việc",waiting_approval:"đang chờ Tri phê duyệt",meeting:"đang họp",inspecting:"đang tự kiểm tra nội bộ",collaborating:"đang thực hiện việc thật",moving:"đang di chuyển",returning:"đang quay về"};
+const presenceLabels={in_room:"đang ở văn phòng điều hành",working:"đang làm việc",waiting_approval:"đang chờ Tri phê duyệt",meeting:"đang họp",inspecting:"đang kiểm tra chất lượng",collaborating:"đang thực hiện việc thật",moving:"đang di chuyển",returning:"đang quay về"};
 let presenceVersion=0;
 async function refreshPresence(){
   const version=++presenceVersion;
@@ -321,7 +321,7 @@ async function refreshPresence(){
       lumielMarker.style.left=homePos.ceo.x+"%";lumielMarker.style.top=homePos.ceo.y+"%";
       lumielMarker.classList.remove("is-moving");
       lumielMarker.title="LUMIEL - CEO, đang ở văn phòng điều hành";
-      presenceStatus.textContent="Hiện không có sự kiện công khai đang diễn ra. Điểm sáng LUMIEL ở văn phòng điều hành; 12 phòng chức năng không có avatar hay trưởng phòng riêng.";
+      presenceStatus.textContent="Hiện không có sự kiện công khai đang diễn ra.";
       return;
     }
     const dest=destPos(event);
@@ -342,7 +342,7 @@ async function refreshPresence(){
       line.setAttribute("points",path.map(p=>`${p.x},${p.y}`).join(" "));
       agentRoutes.appendChild(line);
     }
-    presenceStatus.textContent=`Đang có việc thật: ${event.title_public}. Chỉ một điểm sáng LUMIEL di chuyển theo sự kiện này, xong sẽ quay về văn phòng điều hành.`;
+    presenceStatus.textContent=`Đang có việc thật: ${event.title_public}.`;
   }catch(err){
     if(version===presenceVersion)presenceStatus.textContent="Chưa thể đồng bộ. Vị trí điểm sáng LUMIEL hiển thị có thể đã cũ.";
   }
