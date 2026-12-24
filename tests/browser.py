@@ -61,7 +61,10 @@ with sync_playwright() as p:
     for w in (390,1440):
         page.set_viewport_size({"width":w,"height":900})
         page.goto(preview)
-        assert page.locator(".mini-agent").count()==13
+        assert page.locator(".lumiel-marker").count()==1
+        assert page.locator(".room-sign").count()==13
+        assert "Một mình LUMIEL" in page.inner_text("body")
+        assert "AURELION" not in page.inner_text("body")
         assert page.locator("[data-lead-form] button:disabled").count()==2
         assert page.locator("[data-customer-request-form] button:disabled").count()==1
         assert not page.evaluate("Boolean(window.LUMIEL_CONFIG)")
@@ -122,7 +125,7 @@ with sync_playwright() as p:
             page.fill("#assignForm [name="+key+"]","Demo")
         page.click("#assignForm button")
         page.wait_for_selector("#workTitle:has-text('Hồ sơ')")
-        assert writes[0][0]["reviewer_code"]=="05" and writes[0][0]["primary_code"]=="01"
+        assert writes[0][0]["reviewer_code"]=="13" and writes[0][0]["primary_code"]=="01"
         page.click("#assignTasksList summary")
         page.click("#assignTasksList button:first-of-type")
         page.wait_for_selector("#assignTasksList details:not([open])")

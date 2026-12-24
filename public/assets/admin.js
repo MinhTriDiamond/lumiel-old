@@ -36,11 +36,11 @@ async function loadAdmin(background=false){
   await Promise.allSettled([
     loadAssignTasks(background===true),
     window.loadCouncil?.(),
-    loadTable("lumiel_customer_requests",$("customerRequestsList"),"request_code,customer_name,contact_type,contact_value,need_type,content,status,department_code,draft_reply,created_at",r=>row(r.request_code+" - "+r.customer_name,r.status,r.need_type,r.contact_type+": "+r.contact_value,r.content,r.department_code?"Phòng "+r.department_code:"Chưa phân loại",r.draft_reply?"Nháp: "+r.draft_reply:"Chưa có nháp")),
+    loadTable("lumiel_customer_requests",$("customerRequestsList"),"request_code,customer_name,contact_type,contact_value,need_type,content,status,department_code,draft_reply,created_at",r=>row(r.request_code+" - "+r.customer_name,"Ghi nhận lúc "+new Date(r.created_at).toLocaleString("vi-VN"),r.status,r.need_type,r.contact_type+": "+r.contact_value,r.content,r.department_code?window.lumielLegacyDisplay(r.department_code):"Chưa phân loại",r.draft_reply?"Nháp: "+r.draft_reply:"Chưa có nháp")),
     loadTable("lumiel_customer_leads",$("leadsList"),"name,lead_type,service,goal",r=>row(r.name,r.lead_type,r.service,r.goal)),
     loadTable("lumiel_customer_tasks",$("tasksList"),"customer_name,status,service",r=>row(r.customer_name,r.status,r.service)),
     loadTable("lumiel_approvals",$("approvalsList"),"title,status,detail",r=>row(r.title,r.status,r.detail)),
-    loadTable("lumiel_agent_events",$("eventsList"),"agent_name,presence_status,status,title_public,from_room,to_room",r=>row(r.agent_name,r.presence_status,r.status,r.title_public,r.from_room+" đến "+r.to_room)),
+    loadTable("lumiel_agent_events",$("eventsList"),"agent_name,presence_status,status,title_public,from_room,to_room,created_at",r=>row("Bản ghi lịch sử · hiển thị V2.3: LUMIEL","Ghi nhận lúc "+new Date(r.created_at).toLocaleString("vi-VN"),r.presence_status,r.status,r.title_public,r.from_room+" đến "+r.to_room)),
     loadTable("lumiel_memories",$("memoriesList"),"title,content",r=>row(r.title,r.content))
   ]);
 }
@@ -59,7 +59,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 if(!cfg){
   for(const field of login.elements) field.disabled=true;
-  $("authStatus").textContent="Đăng nhập đã tắt trên bản xem trước.";
+  $("authStatus").textContent="Bản xem trước không kết nối production. Đăng nhập đã tắt và không ghi dữ liệu.";
 }
 async function signOut(){
   const options={method:"POST",headers:headers()};
@@ -181,22 +181,25 @@ login.addEventListener("submit",async e=>{
   }finally{busy(false);}
 });
 $("signOutBtn").onclick=()=>resetLogin("Đã đăng xuất khỏi trình duyệt.");
-const deptHeads={"01":"AURELION","02":"SOPHIEL","03":"NOVIEL","04":"ARCHIEL","05":"VERITIEL","06":"CLARIEL","07":"STELLARIA","08":"AMORIEL","09":"GUARDIEL","10":"VALORIEL","11":"ASCENDIEL","12":"ABUNDIEL","13":"COSMIA"};
-const deptNames={"01":"Văn phòng điều hành","02":"Nghiên cứu và Chiến lược","03":"Sản phẩm","04":"Kỹ thuật","05":"Chất lượng, Bảo mật và Tuân thủ","06":"Nội dung và Giáo dục","07":"Truyền thông và Thương hiệu","08":"Chăm sóc Thành viên","09":"Vận hành và Dữ liệu","10":"Tài chính và Kiểm chứng Giá trị","11":"Nhân sự và Đào tạo Agent","12":"Kinh doanh và Doanh thu","13":"Đối tác và Cộng đồng Quốc tế"};
+const deptHeads=Object.fromEntries(["ceo",...window.LUMIEL_FUNCTIONS.map(f=>f.id)].map(id=>[id,window.LUMIEL_FUNCTION_BY_ID[id].name]));
+const deptNames=Object.fromEntries(Object.keys(deptHeads).map(id=>[id,window.lumielFunctionLabel(id)]));
 document.querySelectorAll(".dept-select,#inspectionRoom").forEach(sel=>{
-  sel.replaceChildren(...Object.keys(deptHeads).map(c=>new Option(`${c} - ${deptNames[c]} - ${deptHeads[c]}`,c)));
+  sel.replaceChildren(...Object.keys(deptHeads).map(c=>new Option(deptNames[c],c)));
 });
-if($("inspectionRoom"))$("inspectionRoom").value="06";
+if($("inspectionRoom"))$("inspectionRoom").value="creation";
 async function insertRows(table,rows){
   const res=await fetch(`${cfg.supabaseUrl}/rest/v1/${table}`,{method:"POST",headers:headers({Prefer:"return=representation"}),body:JSON.stringify(rows)});
   const data=await res?.json().catch(()=>null);
   if(!res.ok)throw new Error((data&&(data.message||data.hint))||"Chưa ghi được dữ liệu, kiểm tra quyền quản trị");
   return data;
 }
-function eventRow(code,toRoom,type,presence,title,detail,minutes,offsetMin=0){
+function eventRow(functionId,toFunctionId,type,presence,title,detail,minutes,offsetMin=0){
   const start=new Date(Date.now()+offsetMin*60000);
-  return {event_type:type,agent_name:deptHeads[code],department_code:code,from_room:code,to_room:toRoom,
-    title_public:title,detail_private:detail||null,presence_status:presence,status:type==="approval_wait"?"waiting_approval":"active",
+  const code=window.lumielLegacyCodeForFunction(functionId);
+  const toRoom=["MEETING","TRI"].includes(toFunctionId)?toFunctionId:window.lumielLegacyCodeForFunction(toFunctionId);
+  const functionLabel=window.LUMIEL_FUNCTION_BY_ID[functionId]?window.lumielFunctionLabel(functionId):"";
+  return {event_type:type,agent_name:"LUMIEL",department_code:code,from_room:code,to_room:toRoom,
+    title_public:functionLabel&&!title.includes(functionLabel)?`${functionLabel}: ${title}`:title,detail_private:detail||null,presence_status:presence,status:type==="approval_wait"?"waiting_approval":"active",
     visibility:"public",starts_at:start.toISOString(),ends_at:new Date(start.getTime()+minutes*60000).toISOString(),
     created_by:session.user.email};
 }
@@ -210,18 +213,14 @@ async function handleEventForm(id,build){
     try{
       const rows=build(Object.fromEntries(new FormData(form).entries()));
       await insertRows("lumiel_agent_events",rows);
-      status.textContent=`Đã tạo ${rows.length} sự kiện thật. Trưởng phòng sẽ di chuyển đúng việc, xong quay về phòng.`;
+      status.textContent=`Đã tạo ${rows.length} sự kiện thật. Chỉ một điểm sáng LUMIEL di chuyển đúng việc, xong quay về văn phòng điều hành.`;
       await loadAdmin();
     }catch(err){status.textContent=err.message;}
   });
 }
-handleEventForm("meetingForm",d=>Object.keys(deptHeads).map(c=>eventRow(c,"MEETING","meeting","meeting",d.title,d.detail,Number(d.minutes))));
-handleEventForm("inspectionForm",d=>[eventRow("01",d.room,"inspection","inspecting",d.title,d.detail,Number(d.minutes))]);
-handleEventForm("taskForm",d=>[
-  eventRow(d.primary,d.primary,"task_assignment","working",d.title,d.detail,Number(d.minutes),0),
-  eventRow(d.support,d.primary,"collaboration","collaborating",d.title,d.detail,Number(d.minutes),1),
-  eventRow(d.reviewer,d.primary,"review","inspecting",d.title,d.detail,Number(d.minutes),2)
-]);
+handleEventForm("meetingForm",d=>[eventRow("ceo","MEETING","meeting","meeting",d.title,d.detail,Number(d.minutes))]);
+handleEventForm("inspectionForm",d=>[eventRow("ceo",d.room,"inspection","inspecting",d.title,d.detail,Number(d.minutes))]);
+handleEventForm("taskForm",d=>[eventRow(d.primary,d.primary,"task_assignment","working",d.title,d.detail,Number(d.minutes),0)]);
 handleEventForm("approvalForm",d=>[eventRow(d.dept,"TRI","approval_wait","waiting_approval",d.title,d.detail,Number(d.minutes))]);
 
 const deptChecks=$("deptChecks");
@@ -229,7 +228,7 @@ if(deptChecks){
   deptChecks.replaceChildren(...Object.keys(deptHeads).map(c=>{
     const label=document.createElement("label"), input=document.createElement("input");
     input.type="checkbox"; input.name="dept"; input.value=c;
-    label.append(input,document.createTextNode(` ${c} - ${deptNames[c]}`));
+    label.append(input,document.createTextNode(" "+deptNames[c]));
     return label;
   }));
 }

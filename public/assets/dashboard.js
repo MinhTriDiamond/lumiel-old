@@ -45,14 +45,14 @@ function taskCard(t){
   const box=tag("details","","panel"), heading=tag("summary");
   const related=id=>tasks.find(x=>x.id===id);
   const children=tasks.filter(x=>x.parent_id===t.id);
-  heading.append(tag("strong",t.title),tag("small",[t.is_test?"Thử nghiệm":"",states[t.status],deptHeads[t.primary_code],
+  heading.append(tag("strong",t.title),tag("small",[t.is_test?"Thử nghiệm":"",states[t.status],window.lumielLegacyDisplay(t.primary_code),
     priorityNames[t.priority],t.due_at?(overdue(t)?"Quá hạn ":"Hạn ")+dateText(t.due_at):"",
     children.length?children.filter(x=>x.status==="completed").length+"/"+children.length+" việc con hoàn tất":""].filter(Boolean).join(" · "),overdue(t)?"late":""));
   box.append(heading);
   for(const [label,value] of [
     ["Nội dung",t.detail],["Việc cha",related(t.parent_id)?.title],["Chờ",related(t.depends_on)?.title],
     ["Việc con",children.map(x=>x.title+" ("+states[x.status]+")").join(", ")],
-    ["Hỗ trợ",t.support_codes?.map(c=>deptHeads[c]).join(", ")],["Kiểm tra",deptHeads[t.reviewer_code]],
+    ["Hỗ trợ",t.support_codes?.map(c=>window.lumielLegacyDisplay(c)).join(", ")],["Phòng kiểm tra",window.lumielLegacyDisplay(t.reviewer_code)],
     ["Ngân sách trần (USD)",t.budget_cap],["Chi phí (USD)",t.cost_amount],
     ["Phạm vi",({tri_all:"Trí duyệt mọi bước ra ngoài",tri_important:"Trí duyệt việc quan trọng",none:"Nội bộ đã duyệt"})[t.approval_level]],
     ["Dữ liệu được phép",t.allowed_data],["Mong đợi",t.expected_result],["Nghiệm thu",t.acceptance_criteria],
@@ -106,7 +106,7 @@ function renderTasks(){
     }));
   const q=$("searchTasks").value.trim().toLowerCase(), status=$("stateFilter").value;
   const items=view==="inbox"?waiting:tasks.filter(t=>(!t.is_test||$("showTests").checked)&&(!status||t.status===status)
-    &&[t.title,deptHeads[t.primary_code]].join(" ").toLowerCase().includes(q));
+    &&[t.title,window.lumielLegacyDisplay(t.primary_code)].join(" ").toLowerCase().includes(q));
   $("assignTasksList").replaceChildren(...items.map(taskCard));
   if(!items.length)$("assignTasksList").textContent=view==="inbox"?"Không có hồ sơ chờ duyệt.":"Không có nhiệm vụ phù hợp.";
 }
@@ -138,16 +138,19 @@ async function loadAssignTasks(background){
     optionsFor(fields.parent_id,tasks.filter(openTask));
     dependencies();
     renderTasks();
-    $("profiles").replaceChildren(...agents.map(a=>{
-      const d=depts.find(x=>x.id===a.department_id);
+    const functionCards=window.LUMIEL_FUNCTIONS.map(fn=>{
       const card=tag("article","","panel");
-      const owned=tasks.filter(t=>openTask(t)&&t.primary_code===d?.code);
+      const owned=tasks.filter(t=>openTask(t)&&window.lumielFunctionIdForLegacyCode(t.primary_code)===fn.id);
       const working=owned.filter(t=>t.status==="working").length;
       const waiting=owned.filter(t=>t.status==="waiting_approval").length;
-      card.append(tag("small",d?.name),tag("h3",a.avatar_symbol+" "+a.name),tag("strong",a.title),tag("p",a.personality),
-        tag("p",d?.mission),tag("small",d?.capabilities?.join(" · ")),tag("p",owned.length+" việc đang mở · "+working+" đang làm · "+waiting+" chờ duyệt"));
+      card.append(tag("small","Phòng LUMIEL"),tag("h3",fn.name),tag("strong",fn.vietnamese),
+        tag("p",owned.length+" việc đang mở · "+working+" đang làm · "+waiting+" chờ duyệt"));
       return card;
-    }));
+    });
+    const ceoCard=tag("article","","panel");
+    ceoCard.append(tag("small","CEO"),tag("h3","✦ LUMIEL"),tag("strong","Văn phòng điều hành"),
+      tag("p","Điều phối 12 phòng, kiểm tra chất lượng và báo cáo minh bạch."));
+    $("profiles").replaceChildren(ceoCard,...functionCards);
     $("timeline").replaceChildren(...logs.filter(l=>!(l.action==="UPDATE"&&l.entity_type==="lumiel_tasks"&&l.detail?.status)).map(l=>{
       const task=l.entity_type==="lumiel_tasks"&&tasks.find(t=>t.id===l.entity_id);
       const item=tag("p",[task?.title||l.entity_type,states[l.detail?.status]||({INSERT:"Tạo mới",UPDATE:"Cập nhật",DELETE:"Xóa"})[l.action]||l.action,l.detail?.note].filter(Boolean).join(" · "));
@@ -155,7 +158,7 @@ async function loadAssignTasks(background){
       return item;
     }));
     if(!logs.length)$("timeline").textContent="Chưa có hoạt động.";
-    $("boardStatus").textContent=agents.length+" Agent · "+tasks.filter(openTask).length+" việc đang mở · Cập nhật "+dateText(Date.now());
+    $("boardStatus").textContent="LUMIEL · 12 phòng · "+tasks.filter(openTask).length+" việc đang mở · Cập nhật "+dateText(Date.now());
   }catch{
     if(current===generation)$("boardStatus").textContent="Không tải được bảng điều hành. Dữ liệu hiển thị có thể đã cũ.";
   }
@@ -167,11 +170,11 @@ $("newTask").onclick=()=>switchView("create");
 $("cancelTask").onclick=()=>switchView("work");
 $("filters").oninput=renderTasks;
 fields.parent_id.onchange=dependencies;
-fields.reviewer.querySelector('[value="05"]').defaultSelected=true;
-fields.primary.querySelector('[value="01"]').defaultSelected=true;
+fields.reviewer.querySelector('[value="stewardship"]').defaultSelected=true;
+fields.primary.querySelector('[value="ceo"]').defaultSelected=true;
 fields.scope.onchange=()=>{
   fields.primary.disabled=fields.scope.value==="ceo";
-  if(fields.primary.disabled)fields.primary.value="01";
+  if(fields.primary.disabled)fields.primary.value="ceo";
   $("deptChecks").closest("fieldset").hidden=fields.scope.value!=="multi";
 };
 fields.scope.onchange();
@@ -182,13 +185,16 @@ assignment.onsubmit=async e=>{
   if(!active)return;
   const data=new FormData(assignment), d=Object.fromEntries(data);
   const status=assignment.querySelector(".form-status"),submit=assignment.querySelector("button");
-  const primary=fields.primary.value;
-  if(primary===d.reviewer){status.textContent="Chọn phòng kiểm tra khác phòng chính.";return;}
-  const codes=[...new Set([primary,d.reviewer,...(d.scope==="company"?Object.keys(deptHeads):d.scope==="multi"?data.getAll("dept"):[])])];
+  const primaryFunction=fields.primary.value;
+  const primary=window.lumielLegacyCodeForFunction(primaryFunction);
+  const reviewer=window.lumielLegacyCodeForFunction(d.reviewer);
+  if(primaryFunction===d.reviewer||primary===reviewer){status.textContent="Chọn phòng kiểm tra khác phòng chính.";return;}
+  const supportFunctions=d.scope==="company"?window.LUMIEL_FUNCTIONS.map(f=>f.id):d.scope==="multi"?data.getAll("dept"):[];
+  const codes=[...new Set([primary,reviewer,...supportFunctions.map(id=>window.lumielLegacyCodeForFunction(id))])];
   submit.disabled=true;
   try{
-    await insertRows("lumiel_tasks",[{title:d.title.trim(),detail:d.detail,scope:d.scope,department_codes:codes,
-      primary_code:primary,support_codes:codes.slice(2),reviewer_code:d.reviewer,priority:d.priority,
+    await insertRows("lumiel_tasks",[{title:d.title.trim(),detail:`Chức năng V2.3: ${window.lumielFunctionLabel(primaryFunction)}; kiểm tra: ${window.lumielFunctionLabel(d.reviewer)}.\n${d.detail}`,scope:d.scope,department_codes:codes,
+      primary_code:primary,support_codes:codes.filter(c=>c!==primary&&c!==reviewer),reviewer_code:reviewer,priority:d.priority,
       due_at:d.due_at?new Date(d.due_at).toISOString():null,budget_cap:Number(d.budget_cap||0),
       approval_level:d.approval_level,allowed_data:d.allowed_data,expected_result:d.expected_result.trim(),
       acceptance_criteria:d.acceptance_criteria.trim(),parent_id:d.parent_id||null,depends_on:d.depends_on||null}]);

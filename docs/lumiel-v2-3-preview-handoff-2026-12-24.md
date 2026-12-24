@@ -1,0 +1,62 @@
+# Bàn giao Preview LUMIEL V2.3 - 24/12/2026
+
+Trạng thái: Preview chờ GATE 1 - Tri xem xét và chấp thuận giao diện.
+
+Tri yêu cầu ngày 24/12/2026 bỏ các nội dung giải thích khỏi giao diện và không nhấn mạnh một mình. Các mục checklist liên quan tới dòng làm rõ bản thể AI, nguồn Urantia, giới hạn cam kết, an toàn trẻ em, số Agent và giải thích phòng chức năng được ghi là Tri chủ động bỏ khỏi giao diện, không tuyên bố đạt các mục hiển thị đó.
+Không merge, không deploy production, không migration, không chạm Phase 03A hoặc PR số 12.
+
+## Mô hình hiển thị
+
+- Giao diện hiển thị gọn LUMIEL, CEO và 12 phòng với tên mới.
+- Sáu sứ mệnh, tám nguyên tắc, ba câu hỏi và biểu mẫu được giữ.
+- Giao diện dùng khóa chức năng ngữ nghĩa trong `public/assets/function-map.js`.
+- Mã 01-13 chỉ còn là khóa lịch sử ở backend trong lớp chuyển tiếp. Không dùng mã cũ để suy luận danh tính, thẩm quyền hoặc quyền Agent riêng.
+- Hoàn thành chuyển đổi giao diện không đồng nghĩa hoàn thành chuyển đổi mô hình backend.
+
+## Bảng ánh xạ mã lịch sử theo chức năng thật
+
+| Mã lịch sử | Chức năng cũ | Hiển thị V2.3 | Trạng thái |
+|---|---|---|---|
+| 01 | Văn phòng điều hành | LUMIEL - Văn phòng điều hành | Đã ánh xạ |
+| 02 | Nghiên cứu và Chiến lược | LUMIEL WISDOM - Phòng Trí Tuệ và Nghiên Cứu Sách | Đã ánh xạ |
+| 03 | Sản phẩm | Lịch sử: Sản phẩm | Cần đối chiếu: CREATION, TECHNOLOGY hoặc ACADEMY theo ngữ cảnh |
+| 04 | Kỹ thuật | LUMIEL TECHNOLOGY - Phòng Công Nghệ | Đã ánh xạ |
+| 05 | Chất lượng, Bảo mật và Tuân thủ | LUMIEL STEWARDSHIP - Phòng Quản Gia và Vận Hành | Đã ánh xạ |
+| 06 | Nội dung và Giáo dục | Lịch sử: Nội dung và Giáo dục | Cần đối chiếu: CREATION hoặc ACADEMY theo ngữ cảnh |
+| 07 | Truyền thông và Thương hiệu | LUMIEL CREATION - Phòng Sáng Tạo | Đã ánh xạ; thông điệp yêu thương thuộc LOVE, sản xuất thuộc CREATION |
+| 08 | Chăm sóc Thành viên | LUMIEL ONBOARDING - Phòng Hướng Dẫn Người Mới | Đã ánh xạ |
+| 09 | Vận hành và Dữ liệu | LUMIEL STEWARDSHIP - Phòng Quản Gia và Vận Hành | Đã ánh xạ |
+| 10 | Tài chính và Kiểm chứng Giá trị | LUMIEL ECONOMY - Phòng Kinh Tế Yêu Thương | Đã ánh xạ |
+| 11 | Nhân sự và Đào tạo Agent | Lịch sử: Nhân sự và Đào tạo Agent | Cần đối chiếu: ACADEMY hoặc AGENT LAB theo ngữ cảnh |
+| 12 | Kinh doanh và Doanh thu | Lịch sử: Kinh doanh và Doanh thu | Cần đối chiếu: ECONOMY hoặc CONNECT theo ngữ cảnh |
+| 13 | Đối tác và Cộng đồng Quốc tế | LUMIEL CONNECT - Phòng Kết Nối và Tìm Người Mới | Đã ánh xạ; LOVEHUB dùng chung khóa này ở lớp chuyển tiếp |
+
+Mã không nằm trong bảng được hiển thị là mã lịch sử chưa rõ - cần đối chiếu. Dữ liệu lịch sử không bị xóa, ghi đè hoặc đổi khóa.
+
+## Giả định nhiều Agent còn ở backend
+
+- Bảng phòng ban và Agent lịch sử vẫn có thể chứa mười ba bản ghi và tên trưởng phòng cũ; Preview không migration và không sửa dữ liệu.
+- Sự kiện, nhiệm vụ và yêu cầu khách vẫn lưu `department_code`, `primary_code`, `support_codes`, `reviewer_code` theo mã 01-13.
+- Hội đồng vẫn giữ khóa thành viên lịch sử `aurelion`, giao diện hiển thị LUMIEL CEO; chưa đổi khóa hoặc dữ liệu Hội đồng.
+- Một số chức năng V2.3 dùng chung khóa lịch sử khi ghi mới: LOVE và CREATION cùng 07; CONNECT và LOVEHUB cùng 13; ACADEMY và AGENT LAB cùng 11. Tên chức năng V2.3 được ghi trong tiêu đề sự kiện hoặc nội dung nhiệm vụ để truy vết.
+- MEDITATION chưa có mã lịch sử tương ứng; sự kiện chuyển tiếp dùng mã điều hành 01 kèm tên chức năng trong tiêu đề. Đây là giới hạn backend, không phải bằng chứng đã chuyển đổi backend.
+- Bản ghi mã 03, 06, 11, 12 không tự gán chức năng mới vì một mã cũ bao phủ nhiều chức năng V2.3.
+- Phase 03A vẫn chứa giả định Agent kiểm tra riêng và mã Agent; vòng Preview này không chạm Phase 03A hoặc PR số 12.
+
+## Kiểm thử
+
+Chạy `npm test --prefix tests`: security, council, customer-requests và solo-office đều đạt trong môi trường làm việc local.
+Kiểm thử bao phủ LUMIEL, CEO, mười hai phòng, sáu sứ mệnh, tám nguyên tắc, ba câu hỏi tùy chọn, ánh xạ lịch sử, loại tên Agent cũ và loại các đoạn giải thích Tri yêu cầu bỏ khỏi giao diện. Các mục hiển thị bị bỏ không được tuyên bố đạt.
+
+## Rollback - quay lui
+
+- Trước merge: đóng PR Preview và xóa nhánh `ui/lumiel-solo-office-2026-12-24`; production không đổi.
+- Nếu sau này Tri phê duyệt merge rồi cần quay lui: revert commit merge của PR giao diện, deploy lại bản main trước đó theo quy trình riêng được Tri duyệt. Không cần rollback dữ liệu vì vòng này không migration, không đổi khóa lịch sử.
+- Không tự merge, deploy production hoặc áp migration từ gói Preview này.
+
+## Giới hạn còn lại
+
+- Cần ảnh desktop và mobile từ URL Preview thật sau khi Cloudflare tạo Preview.
+- Backend vẫn là mô hình lịch sử nhiều Agent ở dữ liệu và một số khóa; cần báo cáo tác động GATE 2 trước khi thiết kế chuyển đổi backend.
+- Các mã 03, 06, 11, 12 cần đối chiếu theo ngữ cảnh từng bản ghi, không đổi hàng loạt.
+- Logo dùng nguyên file chính thức đã có trên main tại `public/assets/lumiel-angel.png`, không vẽ lại và không thay file logo trong PR này.
