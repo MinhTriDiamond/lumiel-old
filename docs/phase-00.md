@@ -23,8 +23,8 @@ Workflow Pages hiện chỉ triển khai khi push lên main hoặc codex.
 ## Phase 00A · Chuẩn bị staging
 
 - Chỉ dành cho dự án Supabase mới. Xác nhận tổ chức, chi phí và mã dự án, so sánh với Production trước khi chạy migration. Chưa tự động triển khai.
-- `node scripts/staging-schema.mjs` xuất SQL theo thứ tự phụ thuộc, trong một giao dịch. Không sao chép Auth hoặc dữ liệu vận hành. Bỏ seed admin, giữ danh mục phòng ban và Agent. Kiểm tra trước khi dùng. Script từ chối khi có bảng hoặc view trong public hoặc có người dùng Auth.
-- `node scripts/staging-site.mjs` tạo thư mục mới dist/staging với STAGING_REF, STAGING_KEY (chỉ publishable) và STAGING_ORIGIN=https://staging.lumiel-6wf.pages.dev. Đây là alias dự kiến, chưa có deployment. Đối chiếu khóa với đúng dự án, kiểm tra CSP và không dùng workflow Production để xuất bản.
+- `npx tsx scripts/staging-schema.mts` xuất SQL theo thứ tự phụ thuộc, trong một giao dịch. Không sao chép Auth hoặc dữ liệu vận hành. Bỏ seed admin, giữ danh mục phòng ban và Agent. Kiểm tra trước khi dùng. Script từ chối khi có bảng hoặc view trong public hoặc có người dùng Auth.
+- `npx tsx scripts/staging-site.mts` tạo thư mục mới dist/staging với STAGING_REF, STAGING_KEY (chỉ publishable) và STAGING_ORIGIN=https://staging.lumiel-6wf.pages.dev. Đây là alias dự kiến, chưa có deployment. Đối chiếu khóa với đúng dự án, kiểm tra CSP và không dùng workflow Production để xuất bản.
 - Chỉ thử bằng tài khoản mẫu được duyệt. Kiểm tra đăng nhập, MFA, quyền đọc, sự kiện, nhật ký, giới hạn gửi và xóa dữ liệu mẫu theo kế hoạch đã duyệt. Không dùng tài khoản thật hoặc bản sao dữ liệu khách hàng.
 
 ## Cập nhật · Production 20261222010219

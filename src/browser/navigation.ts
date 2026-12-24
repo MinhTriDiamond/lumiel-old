@@ -7,12 +7,17 @@
       button.setAttribute("aria-expanded", String(open));
       button.textContent = open ? "Đóng ×" : "Menu ☰";
     }
-    button.addEventListener("click", () => setMenu(button.getAttribute("aria-expanded") !== "true"));
-    document.addEventListener("click", event => {
+    button.addEventListener("click", () =>
+      setMenu(button.getAttribute("aria-expanded") !== "true"),
+    );
+    document.addEventListener("click", (event) => {
       if (event.target !== button) setMenu(false);
     });
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        button.getAttribute("aria-expanded") === "true"
+      ) {
         setMenu(false);
         button.focus();
       }

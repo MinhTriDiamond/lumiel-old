@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
-const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const read=(path:string)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const migration=read('supabase/migrations/20261222_lumiel_light_council.sql');
 const admin=read('public/admin.html');
 const council=read('public/assets/council.js');

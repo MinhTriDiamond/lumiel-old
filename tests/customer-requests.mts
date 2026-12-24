@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const read=(path:string)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const migration=read('supabase/migrations/20261222_lumiel_customer_requests.sql');
 const index=read('public/index.html');
 const app=read('public/assets/app.js');

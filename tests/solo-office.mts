@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const read=(path:string)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const index=read('public/index.html');
 const admin=read('public/admin.html');
 const app=read('public/assets/app.js');
@@ -19,14 +19,14 @@ for(const old of ['AURELION','SOPHIEL','NOVIEL','ARCHIEL','VERITIEL','CLARIEL','
     assert.ok(!text.includes(old),old+' removed from '+name);
   }
 }
-assert.ok(app.includes('item.agent_name==="LUMIEL"'));
+assert.ok(app.includes('item.agent_name === "LUMIEL"'));
 assert.ok(index.includes('assets/lumiel-angel.png'));
 assert.equal((app.match(/lumiel-marker/g)||[]).length,1);
 assert.ok(!app.includes('mini-agent'));
 assert.ok(app.includes('departments.slice(1)'));
 assert.ok(admin.includes('value="aurelion"> LUMIEL CEO'));
-assert.ok(council.includes('aurelion:"LUMIEL CEO"'));
-assert.ok(adminJs.includes('agent_name:"LUMIEL"'));
+assert.ok(council.includes('aurelion: "LUMIEL CEO"'));
+assert.ok(adminJs.includes('agent_name: "LUMIEL"'));
 assert.ok(dashboard.includes('LUMIEL · 12 phòng'));
 assert.ok(customer.includes('"ai_agent": ("11", "LUMIEL", "LUMIEL AGENT LAB'));
 assert.ok(customer.includes('"platform_operations": ("04", "LUMIEL", "LUMIEL TECHNOLOGY'));
@@ -36,8 +36,8 @@ for(const removed of ['một mình','Số Agent hiện tại: 1','Số Agent: 1'
 }
 assert.ok(!index.includes('name="meaning_context" required'));
 assert.ok(!app.includes('LUMIEL FUNCTION'));
-assert.ok(functionMap.includes('status:"needs_review"'));
+assert.ok(functionMap.includes('status: "needs_review"'));
 assert.ok(functionMap.includes('"03"')&&functionMap.includes('"06"')&&functionMap.includes('"11"')&&functionMap.includes('"12"'));
-assert.ok(!adminJs.includes('"02":"LUMIEL LOVE"'));
+assert.ok(!adminJs.includes('"02": "LUMIEL LOVE"'));
 assert.ok(dashboard.includes('lumielLegacyDisplay'));
 console.log('LUMIEL office, 12 rooms, concise UI, council compatibility and customer routing checks passed');

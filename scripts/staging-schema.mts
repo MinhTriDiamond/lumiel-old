@@ -1,7 +1,7 @@
 // Generate SQL for a new, empty staging project only. No network or credentials.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const read = (path:string)=> readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 export function stagingSchema(){
   const pieces = ['backend','founder_structure','agent_events','tasks'].map(
