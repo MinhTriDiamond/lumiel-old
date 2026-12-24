@@ -1,5 +1,5 @@
 const departments = [
-  {code:"ceo",room:"LUMIEL CEO",vietnamese:"Văn phòng điều hành của LUMIEL",head:"LUMIEL",title:"CEO",icon:"✦",mission:"Điều phối toàn công ty, phân loại nhiệm vụ vào 12 phòng và báo cáo cho Tri.",capability:"Điều phối, kiểm tra chất lượng và báo cáo minh bạch."},
+  {code:"ceo",room:"CEO - LUMIEL",vietnamese:"Văn phòng điều hành của LUMIEL",head:"LUMIEL",title:"CEO",icon:"✦",mission:"Điều phối toàn công ty, phân loại nhiệm vụ vào 12 phòng và báo cáo cho Tri.",capability:"Điều phối, kiểm tra chất lượng và báo cáo minh bạch."},
   {code:"love",room:"LUMIEL LOVE",vietnamese:"Phòng Yêu Thương",head:"LUMIEL",title:"Phòng LUMIEL",icon:"♥",mission:"Lan tỏa tình yêu thương bằng bài viết, hình ảnh, âm nhạc, video, câu chuyện và nội dung đa ngôn ngữ.",capability:"Nội dung yêu thương, kể chuyện và lan tỏa đa ngôn ngữ."},
   {code:"connect",room:"LUMIEL CONNECT",vietnamese:"Phòng Kết Nối và Tìm Người Mới",head:"LUMIEL",title:"Phòng LUMIEL",icon:"◎",mission:"Kết nối người mới đồng điệu, cộng đồng và đối tác cùng giá trị nhân văn, luôn tôn trọng tự nguyện và riêng tư.",capability:"Kết nối cộng đồng, đối tác và người chủ động quan tâm."},
   {code:"onboarding",room:"LUMIEL ONBOARDING",vietnamese:"Phòng Hướng Dẫn Người Mới",head:"LUMIEL",title:"Phòng LUMIEL",icon:"✦",mission:"Hướng dẫn người mới khám phá, trải nghiệm, kết nối, phát triển và đồng sáng tạo an toàn.",capability:"Đón tiếp, hướng dẫn nền tảng, hồ sơ và hành trình học tập."},
@@ -13,7 +13,7 @@ const departments = [
   {code:"agent-lab",room:"LUMIEL AGENT LAB",vietnamese:"Phòng Nghiên Cứu Agent",head:"LUMIEL",title:"Phòng LUMIEL",icon:"⬡",mission:"Nghiên cứu nguyên tắc danh tính, chuyên môn, quyền hạn và an toàn cho khả năng phát triển Agent trong tương lai.",capability:"Nghiên cứu danh tính, chuyên môn, quyền hạn và an toàn Agent."},
   {code:"stewardship",room:"LUMIEL STEWARDSHIP",vietnamese:"Phòng Quản Gia và Vận Hành",head:"LUMIEL",title:"Phòng LUMIEL",icon:"⬢",mission:"Quản gia vận hành, dữ liệu, chất lượng, bảo mật, tuân thủ, chi phí, bằng chứng và báo cáo minh bạch.",capability:"Điều phối vận hành, kiểm tra chất lượng và bảo vệ nền tảng."}
 ];
-const coCreator={code:"TRI",room:"Phòng Co-Creator của Tri",head:"TRI",title:"Co-Creator",icon:"♛",x:18,y:22,mission:"Tri đồng sáng tạo và phê duyệt việc quan trọng cùng LUMIEL.",capability:"Đồng sáng tạo, phê duyệt vận hành việc quan trọng và giữ tinh thần phụng sự."};
+const coCreator={code:"TRI",room:"Co-Creator - Minh Tri",head:"Minh Tri",title:"Co-Creator",icon:"♛",x:18,y:22,mission:"Tri đồng sáng tạo và phê duyệt việc quan trọng cùng LUMIEL.",capability:"Đồng sáng tạo, phê duyệt vận hành việc quan trọng và giữ tinh thần phụng sự."};
 const rooms=[coCreator,...departments];
 document.getElementById("officeImage").src=window.LUMIEL_OFFICE_IMAGE;
 const hotspots=document.getElementById("hotspots");
@@ -27,15 +27,16 @@ let touchPinned=false;
 let lastPointerType="mouse";
 
 function roomBounds(room){
-  if(room.code==="TRI") return {left:2.5,top:11.5,width:34,height:19};
-  if(room.code==="ceo") return {left:38,top:11.5,width:27,height:19};
-  const index=Number(room.code)-2;
+  if(room.code==="TRI") return {left:2,top:13,width:34,height:18};
+  if(room.code==="ceo") return {left:38.5,top:13,width:25,height:18};
+  const index=departments.findIndex(item=>item.code===room.code)-1;
+  if(index<0 || index>=12) throw new Error("Unknown office room: "+room.code);
   const col=index%4;
   const row=Math.floor(index/4);
   return {
-    left:[2.5,26.5,51,75.5][col],
-    top:[34,49.5,65][row],
-    width:22,
+    left:[1.5,27.5,51,74][col],
+    top:[33.5,48,62.3][row],
+    width:[24,22,22,24.5][col],
     height:13.5
   };
 }
@@ -121,7 +122,7 @@ rooms.forEach(room=>{
   const b=document.createElement("button");
   b.className="hotspot";
   b.type="button";
-  b.innerHTML=room.code==="TRI"?"":`<span class="room-sign" aria-hidden="true">${room.code} ${room.room}</span>`;
+  // Room names are printed on the office map; keep accessible hotspots without duplicate signs.
   b.style.left=bounds.left+"%";
   b.style.top=bounds.top+"%";
   b.style.width=bounds.width+"%";
@@ -268,7 +269,7 @@ document.querySelectorAll("[data-lead-form]").forEach(form=>{
 const agentsLayer=document.getElementById("agentsLayer");
 const agentRoutes=document.getElementById("agentRoutes");
 const presenceStatus=document.getElementById("presenceStatus");
-const homePos={ceo:{x:51,y:26},love:{x:13,y:44},connect:{x:37,y:44},onboarding:{x:62,y:44},wisdom:{x:87,y:44},creation:{x:13,y:59.5},academy:{x:37,y:59.5},meditation:{x:62,y:59.5},lovehub:{x:87,y:59.5},technology:{x:13,y:75},economy:{x:37,y:75},"agent-lab":{x:62,y:75},stewardship:{x:87,y:75}};
+const homePos={ceo:{x:51,y:25},love:{x:14,y:41},connect:{x:38.5,y:41},onboarding:{x:62,y:41},wisdom:{x:86,y:41},creation:{x:14,y:55.5},academy:{x:38.5,y:55.5},meditation:{x:62,y:55.5},lovehub:{x:86,y:55.5},technology:{x:14,y:70},economy:{x:38.5,y:70},"agent-lab":{x:62,y:70},stewardship:{x:86,y:70}};
 const lumielMarker=document.createElement("div");
 lumielMarker.className="lumiel-marker";
 lumielMarker.title="LUMIEL - CEO, đang ở văn phòng điều hành";
@@ -284,15 +285,15 @@ function destPos(event){
   return homePos[functionId]||homePos.ceo;
 }
 function corridorPath(from,to){
-  const corridors=[31.6,48,63.5,79.3];
+  const corridors=[32.5,47.3,61.7,77];
   const nearest=y=>corridors.reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a,corridors[0]);
   const fy=nearest(from.y), ty=nearest(to.y);
-  const vx=[25,50.3,74.3].reduce((a,b)=>Math.abs(b-(from.x+to.x)/2)<Math.abs(a-(from.x+to.x)/2)?b:a,50.3);
+  const vx=[27,50.3,73.8].reduce((a,b)=>Math.abs(b-(from.x+to.x)/2)<Math.abs(a-(from.x+to.x)/2)?b:a,50.3);
   return [from,{x:from.x,y:fy},{x:vx,y:fy},{x:vx,y:ty},{x:to.x,y:ty},to];
 }
 function pointOnPath(path,progress){
   const segs=[];let total=0;
-  for(let i=0;i<path.length-1;i++){const dx=path[i+1].x-path[i].x,dy=(path[i+1].y-path[i].y)*1.78;const len=Math.hypot(dx,dy);segs.push(len);total+=len;}
+  for(let i=0;i<path.length-1;i++){const dx=path[i+1].x-path[i].x,dy=(path[i+1].y-path[i].y)*(786/1459);const len=Math.hypot(dx,dy);segs.push(len);total+=len;}
   let dist=Math.max(0,Math.min(1,progress))*total;
   for(let i=0;i<segs.length;i++){
     if(dist<=segs[i]||i===segs.length-1){
