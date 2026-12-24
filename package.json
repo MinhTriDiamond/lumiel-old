@@ -1,0 +1,12 @@
+{
+  "name": "lumiel",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm test --prefix tests"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
